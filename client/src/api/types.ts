@@ -450,8 +450,8 @@ export interface NhaCungCapAi {
   ten: string;
   mo_hinh: string;
   mien_phi: boolean;
+  bien_moi_truong: string; // tên biến trong file .env, VD GEMINI_API_KEY
   co_khoa: boolean;
-  nguon: 'cai_dat' | 'moi_truong' | null;
   khoa_an: string | null;
 }
 

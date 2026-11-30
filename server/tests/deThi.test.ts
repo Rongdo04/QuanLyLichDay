@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import PizZip from 'pizzip';
 import request from 'supertest';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Mẫu tải lên ghi vào DATA_DIR → dùng thư mục tạm (phải đặt trước khi import mã nguồn)
 const thuMucTam = vi.hoisted(() => {
@@ -15,7 +15,8 @@ const thuMucTam = vi.hoisted(() => {
 });
 
 import { taoApp } from '../src/app.js';
-import { datDb, moDb } from '../src/db/connection.js';
+import { datDb, layDb, moDb } from '../src/db/connection.js';
+import { chayMigration } from '../src/db/migrate.js';
 import { THU_MUC_MAU_SAN } from '../src/repositories/mauDe.js';
 import { ApiError } from '@google/genai';
 import { datNhaCungCap, goiLanLuot } from '../src/services/aiSoanCau.js';
@@ -384,16 +385,25 @@ describe('AI soạn câu hỏi', () => {
     ],
   };
 
-  it('mặc định dùng Gemini; chưa có key thì báo hướng dẫn', async () => {
+  afterEach(() => {
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.ANTHROPIC_API_KEY;
+  });
+
+  it('mặc định dùng Gemini; chưa có key trong .env thì báo hướng dẫn', async () => {
+    delete process.env.GEMINI_API_KEY;
     const mon = await taoMonCoCauHoi(0);
     const r = await api().post(`/api/mon/${mon.id}/ai-soan`).send({ so_cau: 3, diem: [3, 3, 4] }).expect(400);
     expect(r.body.loi).toContain('API key của Gemini');
+    expect(r.body.loi).toContain('GEMINI_API_KEY');
     const tt = (await api().get('/api/ai').expect(200)).body;
     expect(tt).toMatchObject({ dang_dung: 'gemini', co_khoa: false, mo_hinh: 'gemini-3.6-flash' });
     expect(tt.nha_cung_cap.map((n: { ma: string }) => n.ma)).toEqual(['gemini', 'claude']);
+    expect(tt.nha_cung_cap[0].bien_moi_truong).toBe('GEMINI_API_KEY');
+    await api().post('/api/ai/kiem-tra').send({ nha_cung_cap: 'gemini' }).expect(400);
   });
 
-  it('Gemini: lưu key sau khi gọi thử, gửi đúng yêu cầu, key không lộ', async () => {
+  it('Gemini: key lấy từ .env, gửi đúng yêu cầu, key không lộ', async () => {
     let daGui: { heThong: string; noiDung: string; khoa: string } | undefined;
     datNhaCungCap('gemini', {
       kiemTra: async (k) => {
@@ -405,13 +415,15 @@ describe('AI soạn câu hỏi', () => {
       },
     });
     const mon = await taoMonCoCauHoi(1);
-    // Key sai: không lưu
-    await api().put('/api/ai').send({ nha_cung_cap: 'gemini', khoa: 'sai' }).expect(500);
-    expect((await api().get('/api/ai')).body.co_khoa).toBe(false);
+    // Key sai: gọi thử báo lỗi
+    process.env.GEMINI_API_KEY = 'sai';
+    await api().post('/api/ai/kiem-tra').send({ nha_cung_cap: 'gemini' }).expect(500);
 
-    const tt = (await api().put('/api/ai').send({ nha_cung_cap: 'gemini', khoa: 'AQ.thu-nghiem-gemini-9876' }).expect(200)).body;
+    process.env.GEMINI_API_KEY = ' AQ.thu-nghiem-gemini-9876 ';
+    const tt = (await api().post('/api/ai/kiem-tra').send({ nha_cung_cap: 'gemini' }).expect(200)).body;
     expect(tt).toMatchObject({ dang_dung: 'gemini', co_khoa: true });
     expect(tt.nha_cung_cap[0].khoa_an).toBe('AQ.th…9876');
+    expect(JSON.stringify((await api().get('/api/ai')).body)).not.toContain('thu-nghiem');
     expect(JSON.stringify((await api().get('/api/cai-dat')).body)).not.toContain('thu-nghiem');
 
     const r = await api()
@@ -427,19 +439,25 @@ describe('AI soạn câu hỏi', () => {
     expect(daGui!.noiDung).toContain('Thiết kế Web');
     expect(daGui!.noiDung).toContain('có câu so sánh');
     expect(daGui!.noiDung).toContain('Nội dung câu 1'); // gửi câu đã có để tránh trùng
-
-    // Xóa key
-    expect((await api().put('/api/ai').send({ nha_cung_cap: 'gemini', khoa: null }).expect(200)).body.co_khoa).toBe(false);
   });
 
-  it('chuyển sang Claude: dùng key riêng của Claude', async () => {
+  it('không nhận key qua API, không lưu key vào database', async () => {
+    await api().put('/api/ai').send({ nha_cung_cap: 'gemini', khoa: 'AQ.lot-vao-db-1234' }).expect(200);
+    const dong = layDb().prepare("SELECT khoa FROM cai_dat WHERE gia_tri LIKE '%lot-vao-db%' OR khoa LIKE 'bi_mat_%'").all();
+    expect(dong).toEqual([]);
+    expect((await api().get('/api/ai')).body.co_khoa).toBe(false);
+  });
+
+  it('chuyển sang Claude: dùng ANTHROPIC_API_KEY', async () => {
     let goi = 0;
     datNhaCungCap('claude', { kiemTra: async () => {}, soan: async () => (goi++, ketQuaGia) });
+    process.env.GEMINI_API_KEY = 'AQ.chi-gemini-1234';
     const mon = await taoMonCoCauHoi(0);
     let tt = (await api().put('/api/ai').send({ nha_cung_cap: 'claude' }).expect(200)).body;
     expect(tt).toMatchObject({ dang_dung: 'claude', co_khoa: false, mo_hinh: 'claude-opus-5-5' });
-    expect((await api().post(`/api/mon/${mon.id}/ai-soan`).send({ so_cau: 2, diem: [3] }).expect(400)).body.loi).toContain('Claude');
-    tt = (await api().put('/api/ai').send({ nha_cung_cap: 'claude', khoa: 'sk-ant-thu-1234' }).expect(200)).body;
+    expect((await api().post(`/api/mon/${mon.id}/ai-soan`).send({ so_cau: 2, diem: [3] }).expect(400)).body.loi).toContain('ANTHROPIC_API_KEY');
+    process.env.ANTHROPIC_API_KEY = 'sk-ant-thu-1234';
+    tt = (await api().get('/api/ai').expect(200)).body;
     expect(tt.co_khoa).toBe(true);
     await api().post(`/api/mon/${mon.id}/ai-soan`).send({ so_cau: 2, diem: [3] }).expect(200);
     expect(goi).toBe(1);
@@ -471,3 +489,13 @@ describe('Gemini: chuyển mô hình dự phòng', () => {
   });
 });
 
+
+describe('Migration 012: xóa API key cũ trong database', () => {
+  it('DB cũ có key thì mở lên là key bị xóa, lựa chọn nhà cung cấp giữ nguyên', () => {
+    const db = moDb(':memory:');
+    db.prepare("DELETE FROM _migrations WHERE ten = '012_bo_khoa_api.sql'").run();
+    db.prepare("INSERT INTO cai_dat (khoa, gia_tri) VALUES ('bi_mat_gemini_api_key', 'AQ.cu'), ('ai_nha_cung_cap', 'claude')").run();
+    expect(chayMigration(db)).toEqual(['012_bo_khoa_api.sql']);
+    expect(db.prepare("SELECT khoa, gia_tri FROM cai_dat WHERE khoa IN ('bi_mat_gemini_api_key', 'ai_nha_cung_cap')").all()).toEqual([{ khoa: 'ai_nha_cung_cap', gia_tri: 'claude' }]);
+  });
+});

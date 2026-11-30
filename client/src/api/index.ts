@@ -221,7 +221,8 @@ export const api = {
   },
   ai: {
     lay: () => goiApi<TrangThaiAi>('/ai'),
-    ghi: (d: { nha_cung_cap: MaNhaCungCap; khoa?: string | null }) => goiApi<TrangThaiAi>('/ai', { method: 'PUT', json: d }),
+    chon: (ma: MaNhaCungCap) => goiApi<TrangThaiAi>('/ai', { method: 'PUT', json: { nha_cung_cap: ma } }),
+    kiemTra: (ma: MaNhaCungCap) => goiApi<TrangThaiAi>('/ai/kiem-tra', { method: 'POST', json: { nha_cung_cap: ma } }),
   },
   // Tải file: dùng đường dẫn trực tiếp cho thẻ <a>
   xuat: {

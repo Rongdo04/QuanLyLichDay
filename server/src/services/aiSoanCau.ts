@@ -154,29 +154,23 @@ function docJson(text: string | undefined): KetQuaAi {
   return kq.data;
 }
 
-// ---- Cấu hình: nhà cung cấp đang dùng + API key (lưu trong cai_dat trên máy, hoặc biến môi trường) ----
+// ---- Cấu hình: nhà cung cấp đang dùng (lưu trong cai_dat) + API key (CHỈ đọc từ biến môi trường / file .env) ----
+// API key không bao giờ lưu vào database: database nằm trong bản sao lưu, dễ bị chép đi theo dữ liệu.
 
 const KHOA_CHON = 'ai_nha_cung_cap';
-const khoaLuu = (ma: MaNhaCungCap) => (ma === 'claude' ? 'bi_mat_anthropic_api_key' : 'bi_mat_gemini_api_key');
 
 function docCaiDat(khoa: string): string | null {
   const r = layDb().prepare('SELECT gia_tri FROM cai_dat WHERE khoa = ?').get(khoa) as { gia_tri: string } | undefined;
   return r?.gia_tri || null;
 }
-function ghiCaiDat(khoa: string, giaTri: string | null) {
-  if (giaTri) {
-    layDb()
-      .prepare('INSERT INTO cai_dat (khoa, gia_tri) VALUES (?, ?) ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri')
-      .run(khoa, giaTri);
-  } else layDb().prepare('DELETE FROM cai_dat WHERE khoa = ?').run(khoa);
+function ghiCaiDat(khoa: string, giaTri: string) {
+  layDb()
+    .prepare('INSERT INTO cai_dat (khoa, gia_tri) VALUES (?, ?) ON CONFLICT(khoa) DO UPDATE SET gia_tri = excluded.gia_tri')
+    .run(khoa, giaTri);
 }
 
-export function layKhoaApi(ma: MaNhaCungCap): { khoa: string | null; nguon: 'cai_dat' | 'moi_truong' | null } {
-  const luu = docCaiDat(khoaLuu(ma));
-  if (luu) return { khoa: luu, nguon: 'cai_dat' };
-  const env = process.env[NHA_CUNG_CAP[ma].bien_moi_truong];
-  if (env) return { khoa: env, nguon: 'moi_truong' };
-  return { khoa: null, nguon: null };
+export function layKhoaApi(ma: MaNhaCungCap): string | null {
+  return process.env[NHA_CUNG_CAP[ma].bien_moi_truong]?.trim() || null;
 }
 
 export function nhaCungCapDangDung(): MaNhaCungCap {
@@ -187,15 +181,15 @@ export function nhaCungCapDangDung(): MaNhaCungCap {
 export function trangThaiKhoa() {
   const dangDung = nhaCungCapDangDung();
   const moTa = (ma: MaNhaCungCap) => {
-    const { khoa, nguon } = layKhoaApi(ma);
+    const khoa = layKhoaApi(ma);
     const n = NHA_CUNG_CAP[ma];
     return {
       ma,
       ten: n.ten,
       mo_hinh: n.mo_hinh,
       mien_phi: n.mien_phi,
+      bien_moi_truong: n.bien_moi_truong,
       co_khoa: !!khoa,
-      nguon,
       khoa_an: khoa ? `${khoa.slice(0, 5)}…${khoa.slice(-4)}` : null,
     };
   };
@@ -204,17 +198,21 @@ export function trangThaiKhoa() {
   return { dang_dung: dangDung, co_khoa: hienTai.co_khoa, mo_hinh: hienTai.mo_hinh, ten: hienTai.ten, nha_cung_cap: ds };
 }
 
-// Lưu key (gọi thử trước, chỉ lưu key dùng được) và chọn nhà cung cấp đang dùng
-export async function capNhatAi(ma: MaNhaCungCap, khoa: string | null | undefined) {
-  if (khoa) {
-    try {
-      await NHA_CUNG_CAP[ma].kiemTra(khoa);
-    } catch (e) {
-      throw loiAi(e, ma);
-    }
-    ghiCaiDat(khoaLuu(ma), khoa);
-  } else if (khoa === null) ghiCaiDat(khoaLuu(ma), null);
+// Chọn nhà cung cấp đang dùng (key đặt trong .env, không nhập qua giao diện)
+export function chonNhaCungCap(ma: MaNhaCungCap) {
   ghiCaiDat(KHOA_CHON, ma);
+  return trangThaiKhoa();
+}
+
+// Gọi thử key trong .env xem còn dùng được không
+export async function kiemTraKhoa(ma: MaNhaCungCap) {
+  const khoa = layKhoaApi(ma);
+  if (!khoa) throw new LoiApp(400, `Chưa đặt ${NHA_CUNG_CAP[ma].bien_moi_truong} trong file .env của máy chủ.`);
+  try {
+    await NHA_CUNG_CAP[ma].kiemTra(khoa);
+  } catch (e) {
+    throw loiAi(e, ma);
+  }
   return trangThaiKhoa();
 }
 
@@ -270,8 +268,12 @@ function moTaYeuCau(mon: Mon, y: YeuCauSoan, cauDaCo: Pick<CauHoi, 'noi_dung'>[]
 
 export async function soanCauHoi(mon: Mon, y: YeuCauSoan, cauDaCo: Pick<CauHoi, 'noi_dung'>[]): Promise<CauAiSoan[]> {
   const ma = nhaCungCapDangDung();
-  const { khoa } = layKhoaApi(ma);
-  if (!khoa) throw new LoiApp(400, `Chưa có API key của ${NHA_CUNG_CAP[ma].ten}. Vào Cài đặt → "AI soạn câu hỏi" để nhập key.`);
+  const khoa = layKhoaApi(ma);
+  if (!khoa)
+    throw new LoiApp(
+      400,
+      `Chưa có API key của ${NHA_CUNG_CAP[ma].ten}. Người quản trị máy chủ cần đặt ${NHA_CUNG_CAP[ma].bien_moi_truong} trong file .env rồi khởi động lại.`,
+    );
   let kq: KetQuaAi;
   try {
     kq = await NHA_CUNG_CAP[ma].soan(khoa, HE_THONG, moTaYeuCau(mon, y, cauDaCo));
