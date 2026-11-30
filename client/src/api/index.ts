@@ -18,6 +18,8 @@ import type {
   ODienMau,
   ThongTinDe,
   TrangThaiAi,
+  KetQuaTroLy,
+  TinNhanTroLy,
   YeuCauAiSoan,
   Buoi,
   BuoiDayDu,
@@ -78,6 +80,7 @@ export const khoa = {
   mauDe: ['mau-de'] as const,
   deThi: ['de-thi'] as const,
   ai: ['ai'] as const,
+  troLy: ['tro-ly'] as const,
   toi: ['tai-khoan', 'toi'] as const,
   nguoiDung: ['tai-khoan', 'nguoi-dung'] as const,
 };
@@ -223,6 +226,10 @@ export const api = {
     lay: () => goiApi<TrangThaiAi>('/ai'),
     chon: (ma: MaNhaCungCap) => goiApi<TrangThaiAi>('/ai', { method: 'PUT', json: { nha_cung_cap: ma } }),
     kiemTra: (ma: MaNhaCungCap) => goiApi<TrangThaiAi>('/ai/kiem-tra', { method: 'POST', json: { nha_cung_cap: ma } }),
+  },
+  troLy: {
+    trangThai: () => goiApi<{ co_khoa: boolean }>('/tro-ly'),
+    hoi: (cau_hoi: string, lich_su: TinNhanTroLy[]) => goiApi<KetQuaTroLy>('/tro-ly', { json: { cau_hoi, lich_su } }),
   },
   // Tải file: dùng đường dẫn trực tiếp cho thẻ <a>
   xuat: {

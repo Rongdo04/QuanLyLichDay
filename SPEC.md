@@ -393,3 +393,22 @@ Yêu cầu của thầy: sinh đề thi tự động theo môn và theo trườn
   - API key **không lưu trong database** (database nằm trong bản sao lưu). `cai_dat` chỉ lưu nhà cung cấp đang chọn (`ai_nha_cung_cap`). `GET /api/ai` chỉ trả vài ký tự đầu/cuối của key; `POST /api/ai/kiem-tra` gọi thử key trong `.env`. Migration 012 xóa các key cũ (`bi_mat_…`) còn sót trong database.
 - **Tên file:** `{lớp} - {mã HP} {học phần} (Đề thi & Đáp án).docx`, giống tên file mẫu của thầy.
 
+
+## 16. Bổ sung: Trợ lý AI hỏi đáp (30/11/2026)
+
+Khung chat ở góc phải dưới mọi trang, dùng để hỏi về tiền, lịch dạy và cách dùng phần mềm. Dùng Gemini, key lấy từ `GEMINI_API_KEY` trong `.env`.
+
+- **Không dùng RAG cho số liệu.** Cách làm là function calling trên một *semantic layer* (`services/troLy/soLieu.ts`): khai báo sẵn **chỉ số** (số buổi, số ngày dạy, tiền dạy, tiền DC, thuế, tiền nhận về…), **chiều** (trường, lớp, địa điểm, kỳ học, tháng, tuần, ngày, thứ, trạng thái, đã thanh toán) và **bộ lọc** (khoảng ngày, tên gần đúng không dấu). AI chỉ điền JSON. Server tính bằng đúng các hàm trong `tinhTien.ts`, nên số luôn khớp trang Tổng quan (có test đối chiếu với `thongKe()`). AI không viết SQL.
+- **3 công cụ** (`services/troLy/troLy.ts`):
+  - `hoi_so_lieu`: số liệu đã dạy, nhóm, lọc, sắp xếp, giới hạn số dòng.
+  - `du_kien_hoan_thanh`: dạy đủ số buổi kế hoạch thì được bao nhiêu. Tiền DC còn lại tính theo các ngày đã lên lịch từ hôm nay. Thiếu lịch thì ước theo số buổi trung bình mỗi ngày và đánh dấu `tien_dc_la_uoc_tinh`.
+  - `danh_muc`: trường (kèm thuế), địa điểm (kèm tiền DC), kỳ học, lớp.
+- Tiền trả cho AI đã đổi ra **đồng**. Tên lọc sai thì công cụ trả lỗi kèm danh sách lựa chọn để AI tự sửa.
+- **Câu hỏi cách dùng:** tài liệu `server/huong-dan/huong-dan.md` được đưa thẳng vào system prompt (tài liệu nhỏ, không cần vector DB).
+- **API:**
+  - `GET /api/tro-ly` trả `{ co_khoa }`.
+  - `POST /api/tro-ly` nhận `{ cau_hoi, lich_su }` và trả `{ tra_loi, cong_cu }`.
+  - Tối đa 6 lượt gọi công cụ cho mỗi câu hỏi; lượt cuối bắt buộc trả lời.
+  - Mỗi tài khoản tối đa 15 câu/phút, vì mọi tài khoản dùng chung key.
+  - Lịch sử chat do trình duyệt giữ, server không lưu.
+- Công cụ chạy trong không gian dữ liệu của người đang hỏi (`layDb()`), nên không đọc được dữ liệu người khác.
