@@ -674,8 +674,12 @@ function AiSoan({ monId, dsChuDe, onXong }: { monId: number; dsChuDe: string[]; 
           </a>
           .
         </p>
+        <p>
+          Người quản trị máy chủ thêm dòng <code className="font-mono">GEMINI_API_KEY=…</code> vào file <code className="font-mono">.env</code>{' '}
+          ở thư mục gốc rồi khởi động lại phần mềm.
+        </p>
         <Link className="btn-chinh" to="/cai-dat#ai">
-          Nhập API key trong Cài đặt
+          Xem trạng thái AI trong Cài đặt
         </Link>
         <p className="text-slate-500">Không có key vẫn dùng được ngân hàng câu hỏi: thêm câu bằng tay hoặc dán từ Word.</p>
       </div>

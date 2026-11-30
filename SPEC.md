@@ -386,10 +386,10 @@ Yêu cầu của thầy: sinh đề thi tự động theo môn và theo trườn
   - Giữa các đề không dùng chung câu nếu ngân hàng đủ câu.
   - Ưu tiên đúng mức độ, đúng điểm, khác chủ đề và câu ít được dùng.
   - Thiếu câu thì cảnh báo, không âm thầm bỏ qua.
-- **AI** (`services/aiSoanCau.ts`): hỗ trợ hai nhà cung cấp, chọn trong Cài đặt. **Mặc định Gemini `gemini-3.8-flash`** (có gói miễn phí, gọi bằng SDK `@google/genai` với `responseJsonSchema`). Claude là lựa chọn trả phí. Mỗi nhà cung cấp có key riêng (`bi_mat_gemini_api_key`, `bi_mat_anthropic_api_key`). Chi tiết phần Claude:
+- **AI** (`services/aiSoanCau.ts`): hỗ trợ hai nhà cung cấp, chọn trong Cài đặt. **Mặc định Gemini `gemini-3.8-flash`** (có gói miễn phí, gọi bằng SDK `@google/genai` với `responseJsonSchema`). Claude là lựa chọn trả phí. Mỗi nhà cung cấp có key riêng, **chỉ đặt trong file `.env`** của máy chủ (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`). Chi tiết phần Claude:
   - Dùng Claude `claude-opus-5-5` với structured output, effort `medium`, và `fallbacks: "default"` (máy chủ tự chạy lại bằng mô hình dự phòng nếu bộ lọc an toàn từ chối nhầm).
   - Gửi kèm đề cương môn và các câu đã có để tránh trùng.
   - Kết quả chỉ là bản nháp; thầy duyệt rồi mới lưu.
-  - API key lưu trong `cai_dat` (khóa `bi_mat_…`), không trả ra qua `/api/cai-dat`. Key chỉ được lưu sau khi gọi thử thành công.
+  - API key **không lưu trong database** (database nằm trong bản sao lưu). `cai_dat` chỉ lưu nhà cung cấp đang chọn (`ai_nha_cung_cap`). `GET /api/ai` chỉ trả vài ký tự đầu/cuối của key; `POST /api/ai/kiem-tra` gọi thử key trong `.env`. Migration 012 xóa các key cũ (`bi_mat_…`) còn sót trong database.
 - **Tên file:** `{lớp} - {mã HP} {học phần} (Đề thi & Đáp án).docx`, giống tên file mẫu của thầy.
 

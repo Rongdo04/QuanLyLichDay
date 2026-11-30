@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { dsMauDe, docTepMau, layMauDe, suaMauDe, taoMauDe, thayTepMau, xoaMauDe } from '../repositories/mauDe.js';
 import { layTruong } from '../repositories/truong.js';
-import { capNhatAi, trangThaiKhoa } from '../services/aiSoanCau.js';
+import { chonNhaCungCap, kiemTraKhoa, trangThaiKhoa } from '../services/aiSoanCau.js';
 import { docFileWord } from '../services/chuyenDoc.js';
 import { CAC_O_DIEN, kiemTraMau } from '../services/mauWord.js';
 import { dsDeThi, fileDeThi, goiYDeThi, layDeThi, taoDeThi, xemTruocDe, xoaDeThi } from '../services/sinhDe.js';
@@ -204,16 +204,17 @@ aiRouter.get('/', (_req, res) => {
   res.json(trangThaiKhoa());
 });
 
-// Chọn nhà cung cấp; có key mới thì gọi thử rồi mới lưu; khoa: null = xóa key
-aiRouter.put(
-  '/',
+const schemaNhaCungCap = z.object({ nha_cung_cap: z.enum(['gemini', 'claude']) });
+
+// Chọn nhà cung cấp đang dùng. API key chỉ đặt trong file .env của máy chủ, không nhận qua API.
+aiRouter.put('/', (req, res) => {
+  res.json(chonNhaCungCap(schemaNhaCungCap.parse(req.body).nha_cung_cap));
+});
+
+// Gọi thử key trong .env
+aiRouter.post(
+  '/kiem-tra',
   bocAsync(async (req, res) => {
-    const d = z
-      .object({
-        nha_cung_cap: z.enum(['gemini', 'claude']),
-        khoa: z.string().trim().max(300).nullish().transform((v) => (v === '' ? undefined : v)),
-      })
-      .parse(req.body);
-    res.json(await capNhatAi(d.nha_cung_cap, d.khoa));
+    res.json(await kiemTraKhoa(schemaNhaCungCap.parse(req.body).nha_cung_cap));
   }),
 );
