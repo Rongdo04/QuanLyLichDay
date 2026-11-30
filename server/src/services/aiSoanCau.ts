@@ -293,7 +293,7 @@ export async function soanCauHoi(mon: Mon, y: YeuCauSoan, cauDaCo: Pick<CauHoi, 
 
 // ---- Lỗi gọi AI → thông báo tiếng Việt ----
 
-function loiAi(e: unknown, ma: MaNhaCungCap): LoiApp {
+export function loiAi(e: unknown, ma: MaNhaCungCap): LoiApp {
   if (e instanceof LoiApp) return e;
   const ten = NHA_CUNG_CAP[ma].ten;
   if (e instanceof LoiGemini) {

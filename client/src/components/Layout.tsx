@@ -6,6 +6,7 @@ import { useDsKyHoc } from '../lib/hooks';
 import { thongBao } from '../lib/thongBao';
 import { useNguoiDung, useVaoTaiKhoan } from './CongDangNhap';
 import { Toasts } from './Toasts';
+import { TroLyAi } from './TroLyAi';
 
 const MENU = [
   { to: '/', nhan: 'Tổng quan', end: true },
@@ -128,6 +129,7 @@ export function Layout() {
           <Outlet />
         </div>
       </main>
+      <TroLyAi />
       <Toasts />
     </div>
   );
