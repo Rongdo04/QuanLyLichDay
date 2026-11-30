@@ -17,12 +17,24 @@ Máy cần cài **Node.js bản LTS** (https://nodejs.org).
 - **Sau mỗi buổi dạy:** vào *Chấm buổi*, bấm vào ô Sáng hoặc Chiều. Dữ liệu được lưu ngay.
 - **Nộp trường:** vào *Xuất / Nhập Excel*, chọn trường, bấm *Tải file Excel*. Chọn *Tháng này* nếu cần nộp theo tháng.
 
+## Trợ lý AI
+
+Bấm nút tròn ở **góc phải dưới** màn hình để hỏi bằng lời, ví dụ: *"Dạy xong tất cả các lớp thì tôi nhận bao nhiêu?"*, *"Tiền di chuyển ở từng cơ sở là bao nhiêu?"*, *"Tháng nào tôi được nhiều tiền nhất?"*, *"Làm sao đổi thuế của trường?"*.
+
+- Số tiền do phần mềm tính theo đúng quy tắc của trang Tổng quan. AI (Gemini) chỉ hiểu câu hỏi, chọn số liệu cần lấy rồi diễn đạt lại.
+- Cần API key Gemini trong file `.env` (xem phần *AI* bên dưới). Câu hỏi và số liệu liên quan được gửi tới Google để trả lời.
+- Lịch sử trò chuyện không được lưu: tải lại trang là mất.
+
+## Khóa API cho AI
+
+Chép `.env.example` thành `.env` rồi điền `GEMINI_API_KEY=` (lấy key miễn phí tại https://aistudio.google.com/apikey), khởi động lại phần mềm. Key **chỉ đặt trong `.env`**, không lưu trong dữ liệu, nên không lên GitHub và không nằm trong bản sao lưu. Mọi tài khoản dùng chung key này cho *AI soạn câu hỏi* và *Trợ lý AI*.
+
 ## Sinh đề thi
 
 Vào mục **Đề thi**. Đề là đề lý thuyết tự luận, mỗi lần sinh được nhiều đề, kèm đáp án và thang điểm.
 
 1. **Ngân hàng câu hỏi:** mỗi môn có một ngân hàng câu hỏi riêng. Môn đặt tên giống học phần của lớp để phần mềm tự nhận ra. Có 3 cách đưa câu hỏi vào:
-   - **AI soạn câu hỏi:** mặc định dùng **Gemini của Google (miễn phí)**: lấy key tại https://aistudio.google.com/apikey rồi dán vào *Cài đặt → AI soạn câu hỏi*. Có thể chuyển sang Claude (trả phí). Cần có mạng. Câu AI soạn chỉ được lưu sau khi thầy đọc và duyệt.
+   - **AI soạn câu hỏi:** mặc định dùng **Gemini của Google (miễn phí)**: key đặt trong file `.env` (xem *Khóa API cho AI* ở trên). Có thể chuyển sang Claude (trả phí, đặt `ANTHROPIC_API_KEY`) trong *Cài đặt → AI soạn câu hỏi*. Cần có mạng. Câu AI soạn chỉ được lưu sau khi thầy đọc và duyệt.
    - **Dán câu hỏi từ Word:** chép đề cũ vào, phần mềm tự tách từng câu, điểm và đáp án.
    - **Thêm câu:** gõ từng câu bằng tay.
 2. **Sinh đề:**

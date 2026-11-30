@@ -462,3 +462,15 @@ export interface TrangThaiAi {
   ten: string;
   nha_cung_cap: NhaCungCapAi[];
 }
+
+// ---- Trợ lý AI ----
+
+export interface TinNhanTroLy {
+  vai: 'nguoi_dung' | 'tro_ly';
+  noi_dung: string;
+}
+
+export interface KetQuaTroLy {
+  tra_loi: string;
+  cong_cu: { ten: string; tham_so: unknown; loi?: string }[];
+}

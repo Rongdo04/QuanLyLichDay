@@ -10,6 +10,7 @@ import { nhapRouter } from './nhap.js';
 import { saoLuuRouter } from './saoLuu.js';
 import { canDangNhap, taiKhoanRouter } from './taiKhoan.js';
 import { thongKeRouter } from './thongKe.js';
+import { troLyRouter } from './troLy.js';
 import { truongRouter } from './truong.js';
 import { xuatRouter } from './xuat.js';
 
@@ -37,6 +38,7 @@ export function taoApiRouter({ boQuaDangNhap = false } = {}) {
   apiRouter.use('/de-thi', deThiRouter);
   apiRouter.use('/mau-de', mauDeRouter);
   apiRouter.use('/ai', aiRouter);
+  apiRouter.use('/tro-ly', troLyRouter);
 
   // Đường dẫn API không tồn tại
   apiRouter.use((_req, res) => {
