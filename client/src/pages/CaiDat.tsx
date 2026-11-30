@@ -312,7 +312,7 @@ function SaoLuu() {
   );
 }
 
-// AI soạn câu hỏi: chọn Gemini (miễn phí) hoặc Claude, mỗi bên một API key (lưu trên máy này, không hiện lại đầy đủ)
+// AI soạn câu hỏi: chọn Gemini (miễn phí) hoặc Claude. API key đặt trong file .env của máy chủ, giao diện chỉ hiện trạng thái.
 const HUONG_DAN_KEY: Record<MaNhaCungCap, { url: string; chu: string }> = {
   gemini: { url: 'https://aistudio.google.com/apikey', chu: 'Lấy key miễn phí tại Google AI Studio (aistudio.google.com/apikey), đăng nhập bằng tài khoản Google.' },
   claude: { url: 'https://console.anthropic.com/settings/keys', chu: 'Tạo key tại console.anthropic.com (trả phí theo lượt dùng).' },
@@ -321,16 +321,18 @@ const HUONG_DAN_KEY: Record<MaNhaCungCap, { url: string; chu: string }> = {
 function KhoaAi() {
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: khoa.ai, queryFn: api.ai.lay });
-  const [moi, setMoi] = useState<Record<MaNhaCungCap, string>>({ gemini: '', claude: '' });
   const ghi = useMutation({
-    mutationFn: (d: { nha_cung_cap: MaNhaCungCap; khoa?: string | null }) => api.ai.ghi(d),
-    onSuccess: (d, bien) => {
+    mutationFn: (ma: MaNhaCungCap) => api.ai.chon(ma),
+    onSuccess: (d, ma) => {
       qc.setQueryData(khoa.ai, d);
-      setMoi({ gemini: '', claude: '' });
-      const ten = d.nha_cung_cap.find((n) => n.ma === bien.nha_cung_cap)?.ten;
-      thongBao(
-        bien.khoa ? `Đã lưu API key ${ten} (đã gọi thử thành công)` : bien.khoa === null ? `Đã xóa API key ${ten}` : `Đã chuyển sang dùng ${ten}`,
-      );
+      thongBao(`Đã chuyển sang dùng ${d.nha_cung_cap.find((n) => n.ma === ma)?.ten}`);
+    },
+  });
+  const thu = useMutation({
+    mutationFn: (ma: MaNhaCungCap) => api.ai.kiemTra(ma),
+    onSuccess: (d, ma) => {
+      qc.setQueryData(khoa.ai, d);
+      thongBao(`API key ${d.nha_cung_cap.find((n) => n.ma === ma)?.ten} dùng được`);
     },
   });
   if (!data) return null;
@@ -350,13 +352,9 @@ function KhoaAi() {
         {data.nha_cung_cap.map((n) => {
           const dangDung = data.dang_dung === n.ma;
           return (
-            <form
+            <div
               key={n.ma}
               className={`space-y-2 rounded-lg border p-3 ${dangDung ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200'}`}
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (moi[n.ma].trim()) ghi.mutate({ nha_cung_cap: n.ma, khoa: moi[n.ma].trim() });
-              }}
             >
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -364,7 +362,7 @@ function KhoaAi() {
                   name="nha-cung-cap"
                   checked={dangDung}
                   disabled={ghi.isPending}
-                  onChange={() => ghi.mutate({ nha_cung_cap: n.ma })}
+                  onChange={() => ghi.mutate(n.ma)}
                 />
                 <span className="font-medium">{n.ten}</span>
                 <span className={`rounded px-1.5 py-0.5 text-xs ${n.mien_phi ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
@@ -374,49 +372,30 @@ function KhoaAi() {
               <div className="text-xs text-slate-500">
                 Mô hình {n.mo_hinh} ·{' '}
                 {n.co_khoa ? (
-                  <span className="text-emerald-700">
-                    đã có key {n.khoa_an}
-                    {n.nguon === 'moi_truong' ? ' (biến môi trường)' : ''}
-                  </span>
+                  <span className="text-emerald-700">đã có key {n.khoa_an}</span>
                 ) : (
-                  'chưa có key'
+                  <span className="text-amber-700">
+                    chưa có key: thêm dòng <code className="font-mono">{n.bien_moi_truong}=…</code> vào file .env
+                  </span>
                 )}
               </div>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  autoComplete="off"
-                  aria-label={`API key ${n.ten}`}
-                  className="o-nhap font-mono"
-                  placeholder={n.co_khoa ? 'Nhập key mới để thay' : 'Dán API key vào đây'}
-                  value={moi[n.ma]}
-                  onChange={(e) => setMoi({ ...moi, [n.ma]: e.target.value })}
-                />
-                <button className="btn-chinh" disabled={!moi[n.ma].trim() || ghi.isPending}>
-                  {ghi.isPending && ghi.variables?.nha_cung_cap === n.ma && ghi.variables.khoa ? 'Đang kiểm tra…' : 'Lưu'}
+              {n.co_khoa && (
+                <button type="button" className="btn-phu text-xs" disabled={thu.isPending} onClick={() => thu.mutate(n.ma)}>
+                  {thu.isPending && thu.variables === n.ma ? 'Đang gọi thử…' : 'Gọi thử key'}
                 </button>
-              </div>
+              )}
               <p className="text-xs text-slate-500">
                 <a className="lien-ket" href={HUONG_DAN_KEY[n.ma].url} target="_blank" rel="noreferrer">
                   {HUONG_DAN_KEY[n.ma].chu}
                 </a>
               </p>
-              {n.nguon === 'cai_dat' && (
-                <button
-                  type="button"
-                  className="text-xs text-slate-400 hover:text-red-600"
-                  disabled={ghi.isPending}
-                  onClick={() => confirm(`Xóa API key ${n.ten}?`) && ghi.mutate({ nha_cung_cap: n.ma, khoa: null })}
-                >
-                  Xóa key
-                </button>
-              )}
-            </form>
+            </div>
           );
         })}
         <p className="text-xs text-slate-500 md:col-span-2">
-          Key chỉ lưu trong file dữ liệu trên máy này (thư mục data/), không đưa lên GitHub. Gói miễn phí của Gemini có giới hạn số lần gọi
-          mỗi phút / mỗi ngày; nếu báo hết lượt thì chờ một lát rồi thử lại.
+          API key đặt trong file <code className="font-mono">.env</code> ở thư mục gốc của máy chủ (file này không đưa lên GitHub), sửa xong
+          thì khởi động lại phần mềm. Key không lưu trong dữ liệu nên không nằm trong bản sao lưu. Gói miễn phí của Gemini có giới hạn số
+          lần gọi mỗi phút / mỗi ngày; nếu báo hết lượt thì chờ một lát rồi thử lại.
         </p>
       </div>
     </div>
