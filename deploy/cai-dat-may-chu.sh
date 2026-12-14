@@ -59,7 +59,9 @@ main() {
   sed "s/TEN_MIEN/$TEN_MIEN/" "$APP_DIR/deploy/nginx-qlld.conf" > /etc/nginx/sites-available/qlld
   ln -sf /etc/nginx/sites-available/qlld /etc/nginx/sites-enabled/qlld
   rm -f /etc/nginx/sites-enabled/default
-  nginx -t && systemctl reload nginx
+  nginx -t
+  systemctl enable nginx
+  systemctl restart nginx
 
   echo "== 6. Mở cổng 80/443 (image Ubuntu của Oracle chặn sẵn bằng iptables)"
   for cong in 80 443; do
