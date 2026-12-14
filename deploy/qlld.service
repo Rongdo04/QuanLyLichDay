@@ -11,6 +11,8 @@ Environment=NODE_ENV=production
 Environment=DATA_DIR=/var/lib/qlld/data
 Environment=PORT=3000
 Environment=HOST=127.0.0.1
+# Giờ Việt Nam: máy chủ cloud mặc định dùng UTC, "hôm nay" sẽ bị lệch trước 7h sáng
+Environment=TZ=Asia/Ho_Chi_Minh
 Environment=HOME=/var/lib/qlld
 ExecStart=/opt/qlld/app/node_modules/.bin/tsx src/index.ts
 Restart=always
