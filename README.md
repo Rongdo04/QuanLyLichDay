@@ -8,7 +8,7 @@ Phần mềm chạy trên máy cá nhân để theo dõi lịch dạy thỉnh gi
 2. Trình duyệt tự mở **http://localhost:3000**.
 3. Giữ cửa sổ đen mở trong lúc dùng. Đóng cửa sổ đó là tắt phần mềm.
 
-Máy cần cài **Node.js bản LTS** (https://nodejs.org).
+Máy cần cài **Node.js bản LTS** (https://nodejs.org). Không muốn cài Node.js thì dùng Docker: xem mục *Chạy bằng Docker*.
 
 ## Bắt đầu nhanh
 
@@ -66,24 +66,90 @@ Vào mục **Đề thi**. Đề là đề lý thuyết tự luận, mỗi lần 
 - **Chuyển dữ liệu sang máy khác** (*Cài đặt → Chuyển dữ liệu sang máy khác*): bấm *Tải dữ liệu về* trên máy cũ để lấy file `.zip` (gồm dữ liệu và mẫu đề đã tải lên), sang máy mới đăng nhập rồi bấm *Khôi phục từ file…* và chọn file đó. Mỗi người tự làm với tài khoản của mình.
 - **Khôi phục từ bản sao lưu:** cũng dùng *Khôi phục từ file…*, chọn file `.db` (`giangday.db` hoặc `giangday_YYYYMMDD_HHmmss.db` trong thư mục sao lưu). Dữ liệu từ phiên bản cũ được tự nâng cấp. Trước khi thay, phần mềm tự sao lưu dữ liệu hiện tại nên có thể quay lại.
 
-## Chạy bằng Docker
+## Chạy bằng Docker (không cần cài Node.js)
 
-Mỗi lần push lên `main` (test đạt), GitHub tự build image cho cả máy thường (amd64) và máy ARM (arm64, như Oracle Ampere), rồi đẩy lên `ghcr.io/rongdo04/quanlylichday` với tag `latest` và mã commit.
+Cách này không cần cài Node.js, không cần tải mã nguồn, không cần gõ `npm`. Máy chỉ cần **Docker** và **2 file**. Các bước dưới đây dành cho Windows.
 
-Máy nào có Docker cũng chạy được, chỉ cần file `docker-compose.yml` và `.env`:
+### Bước 1. Cài Docker Desktop (chỉ làm một lần)
 
-```bash
-cp .env.example .env        # sửa mật khẩu siêu quản trị, GEMINI_API_KEY
-docker compose up -d        # mở http://localhost:3000
-docker compose pull && docker compose up -d   # cập nhật lên bản mới
-docker compose logs -f      # xem nhật ký
+1. Tải **Docker Desktop** tại https://www.docker.com/products/docker-desktop/ rồi cài như phần mềm bình thường. Nếu trình cài hỏi về **WSL 2** thì cứ để mặc định và đồng ý.
+2. Khởi động lại máy nếu được yêu cầu.
+3. Mở **Docker Desktop**, chờ tới khi góc dưới bên trái hiện **Engine running** (màu xanh). Không cần đăng nhập tài khoản Docker, có thể bấm *Skip*.
+4. Nên bật *Settings → General → Start Docker Desktop when you sign in to your computer* để phần mềm tự chạy mỗi khi mở máy.
+
+### Bước 2. Tải 2 file cần thiết
+
+Mở **PowerShell** (bấm phím Windows, gõ `PowerShell`, Enter) rồi chạy từng dòng:
+
+```powershell
+mkdir D:\QuanLyLichDay
+cd D:\QuanLyLichDay
+curl.exe -fsSLo docker-compose.yml https://raw.githubusercontent.com/Rongdo04/QuanLyLichDay/main/docker-compose.yml
+curl.exe -fsSLo .env https://raw.githubusercontent.com/Rongdo04/QuanLyLichDay/main/.env.example
 ```
 
-- Dữ liệu nằm trong volume `quanlylichday_qlld-data`. Cập nhật image hay xóa container đều không làm mất dữ liệu. Chỉ lệnh `docker compose down -v` mới xóa volume này.
-- Sao lưu cả volume ra file: `docker compose exec qlld tar -czf - -C / data > du-lieu.tar.gz`. Hoặc dùng *Cài đặt → Tải dữ liệu về* trong phần mềm.
-- Muốn máy khác trong mạng LAN vào thẳng: trong `docker-compose.yml` đổi `127.0.0.1:3000:3000` thành `3000:3000`.
-- Muốn tự build từ mã nguồn thay vì kéo image: `docker compose up -d --build`.
-- Image chạy bằng người dùng thường (không phải root), theo giờ Việt Nam.
+Thư mục `D:\QuanLyLichDay` giờ có 2 file: `docker-compose.yml` và `.env`. Có thể đặt thư mục ở chỗ khác, miễn là sau này luôn `cd` vào đúng thư mục đó trước khi gõ lệnh.
+
+### Bước 3. Đặt tài khoản quản trị
+
+```powershell
+notepad .env
+```
+
+Sửa hai dòng này rồi lưu lại (Ctrl+S):
+
+```
+SIEU_QUAN_TRI_TEN=admin
+SIEU_QUAN_TRI_MAT_KHAU=mat-khau-cua-ban
+```
+
+- Mật khẩu **ít nhất 10 ký tự**. Đây là tài khoản dùng để đăng nhập lần đầu và tạo tài khoản cho người khác.
+- Muốn dùng Trợ lý AI và AI soạn câu hỏi thì điền thêm `GEMINI_API_KEY=` (xem mục *Khóa API cho AI*). Không có thì phần mềm vẫn chạy, chỉ thiếu phần AI.
+
+### Bước 4. Chạy phần mềm
+
+```powershell
+docker compose up -d
+```
+
+Lần đầu máy sẽ tải phần mềm về (khoảng 500 MB, mất vài phút tùy mạng). Khi thấy dòng `Container qlld Started`, mở trình duyệt vào **http://localhost:3000** và đăng nhập bằng tài khoản vừa đặt ở bước 3.
+
+**Có dữ liệu cũ từ máy khác?** Trên máy cũ vào *Cài đặt → Tải dữ liệu về*. Trên máy này vào *Cài đặt → Khôi phục từ file…* và chọn file vừa tải. Xem thêm mục *Dữ liệu và sao lưu*.
+
+### Dùng hằng ngày
+
+Sau khi cài xong, chỉ cần **Docker Desktop đang chạy** là phần mềm tự chạy theo, kể cả sau khi khởi động lại máy. Không cần cửa sổ đen, không cần gõ lệnh. Cứ mở **http://localhost:3000**.
+
+Các lệnh khác, luôn gõ trong thư mục `D:\QuanLyLichDay`:
+
+| Việc cần làm | Lệnh |
+|---|---|
+| Cập nhật lên bản mới nhất | `docker compose pull` rồi `docker compose up -d` |
+| Tắt phần mềm | `docker compose stop` |
+| Bật lại | `docker compose start` |
+| Sửa `.env` xong, áp dụng thay đổi | `docker compose up -d` |
+| Xem nhật ký khi có lỗi | `docker compose logs --tail 50` |
+
+Dữ liệu **không mất** khi cập nhật, tắt/bật, khởi động lại máy hay xóa container. **Không bao giờ** chạy `docker compose down -v`: chữ `-v` xóa luôn toàn bộ dữ liệu.
+
+### Gặp lỗi thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `docker` is not recognized… | Chưa cài Docker Desktop, hoặc cần mở lại PowerShell sau khi cài. |
+| `Cannot connect to the Docker daemon` / `error during connect` | Docker Desktop chưa mở hoặc chưa chạy xong. Mở nó và chờ *Engine running*. |
+| `port is already allocated` / `ports are not available` | Cổng 3000 đang bị dùng, thường do phần mềm đang chạy theo cách cũ (`start.bat`). Tắt cửa sổ đó rồi chạy lại `docker compose up -d`. |
+| `no configuration file provided` | Đang đứng sai thư mục. Gõ `cd D:\QuanLyLichDay` trước. |
+| Đăng nhập báo sai, hoặc nhật ký ghi *Chưa bật siêu quản trị* | Mật khẩu trong `.env` ngắn hơn 10 ký tự hoặc gõ sai. Sửa `.env` rồi chạy `docker compose up -d`. |
+| Quên mật khẩu tài khoản quản trị | Đặt mật khẩu mới trong `.env` rồi chạy `docker compose up -d`. |
+
+### Thêm cho người rành kỹ thuật
+
+- Image `ghcr.io/rongdo04/quanlylichday` được GitHub tự build mỗi lần push lên `main` (test đạt), cho cả amd64 và arm64. Có tag `latest` và tag theo mã commit để quay lại bản cũ.
+- Máy khác trong mạng LAN vào thẳng: trong `docker-compose.yml` đổi `127.0.0.1:3000:3000` thành `3000:3000`, rồi vào bằng `http://<IP máy này>:3000`.
+- Dữ liệu nằm trong volume `quanlylichday_qlld-data`. Sao lưu cả volume ra file: `docker compose exec qlld tar -czf - -C / data > du-lieu.tar.gz`.
+- Chạy code đang sửa thay vì image trên GitHub: `git clone` repo rồi `docker compose up -d --build`.
+- Image chạy bằng người dùng thường (không phải root), theo giờ Việt Nam. Mac/Linux dùng cùng các lệnh trên, thay `curl.exe` bằng `curl` và `notepad` bằng trình soạn thảo bất kỳ.
 
 ## Đưa lên máy chủ (Oracle Cloud…)
 
