@@ -65,7 +65,7 @@ main() {
 
   echo "== 6. Mở cổng 80/443 (image Ubuntu của Oracle chặn sẵn bằng iptables)"
   for cong in 80 443; do
-    iptables -C INPUT -p tcp --dport "$cong" -j ACCEPT 2>/dev/null || iptables -I INPUT 6 -p tcp --dport "$cong" -j ACCEPT
+    iptables -C INPUT -p tcp --dport "$cong" -j ACCEPT 2>/dev/null || iptables -I INPUT -p tcp --dport "$cong" -j ACCEPT
   done
   netfilter-persistent save
 
