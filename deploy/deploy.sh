@@ -25,12 +25,21 @@ main() {
     done
     return 1
   }
+  # File dịch vụ trong repo đổi (thêm biến môi trường…) thì cài lại cho systemd
+  cap_nhat_dich_vu() {
+    local MAU="$APP_DIR/deploy/$DICH_VU.service" DICH_DEN="/etc/systemd/system/$DICH_VU.service"
+    [ -f "$MAU" ] || return 0
+    cmp -s "$MAU" "$DICH_DEN" && return 0
+    echo "Cập nhật file dịch vụ $DICH_DEN"
+    cp "$MAU" "$DICH_DEN" && systemctl daemon-reload
+  }
   # Nối bằng && vì set -e không có tác dụng trong hàm được gọi ở điều kiện của if
   dung_ban() {
     cd "$APP_DIR" &&
       chay git reset --hard --quiet "$1" &&
       chay npm ci --no-audit --no-fund &&
       chay npm run build &&
+      cap_nhat_dich_vu &&
       systemctl restart "$DICH_VU" &&
       cho_san_sang
   }
