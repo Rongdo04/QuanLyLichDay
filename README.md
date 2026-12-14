@@ -66,6 +66,25 @@ Vào mục **Đề thi**. Đề là đề lý thuyết tự luận, mỗi lần 
 - **Chuyển dữ liệu sang máy khác** (*Cài đặt → Chuyển dữ liệu sang máy khác*): bấm *Tải dữ liệu về* trên máy cũ để lấy file `.zip` (gồm dữ liệu và mẫu đề đã tải lên), sang máy mới đăng nhập rồi bấm *Khôi phục từ file…* và chọn file đó. Mỗi người tự làm với tài khoản của mình.
 - **Khôi phục từ bản sao lưu:** cũng dùng *Khôi phục từ file…*, chọn file `.db` (`giangday.db` hoặc `giangday_YYYYMMDD_HHmmss.db` trong thư mục sao lưu). Dữ liệu từ phiên bản cũ được tự nâng cấp. Trước khi thay, phần mềm tự sao lưu dữ liệu hiện tại nên có thể quay lại.
 
+## Chạy bằng Docker
+
+Mỗi lần push lên `main` (test đạt), GitHub tự build image cho cả máy thường (amd64) và máy ARM (arm64, như Oracle Ampere), rồi đẩy lên `ghcr.io/rongdo04/quanlylichday` với tag `latest` và mã commit.
+
+Máy nào có Docker cũng chạy được, chỉ cần file `docker-compose.yml` và `.env`:
+
+```bash
+cp .env.example .env        # sửa mật khẩu siêu quản trị, GEMINI_API_KEY
+docker compose up -d        # mở http://localhost:3000
+docker compose pull && docker compose up -d   # cập nhật lên bản mới
+docker compose logs -f      # xem nhật ký
+```
+
+- Dữ liệu nằm trong volume `quanlylichday_qlld-data`. Cập nhật image hay xóa container đều không làm mất dữ liệu. Chỉ lệnh `docker compose down -v` mới xóa volume này.
+- Sao lưu cả volume ra file: `docker compose exec qlld tar -czf - -C / data > du-lieu.tar.gz`. Hoặc dùng *Cài đặt → Tải dữ liệu về* trong phần mềm.
+- Muốn máy khác trong mạng LAN vào thẳng: trong `docker-compose.yml` đổi `127.0.0.1:3000:3000` thành `3000:3000`.
+- Muốn tự build từ mã nguồn thay vì kéo image: `docker compose up -d --build`.
+- Image chạy bằng người dùng thường (không phải root), theo giờ Việt Nam.
+
 ## Đưa lên máy chủ (Oracle Cloud…)
 
 Phần mềm chạy trên một máy Ubuntu: Nginx nhận HTTPS rồi chuyển vào phần mềm ở `127.0.0.1:3000`. Dữ liệu nằm ở `/var/lib/qlld/data`, tách khỏi mã nguồn nên cập nhật không đụng tới dữ liệu. Các file nằm trong thư mục `deploy/`.

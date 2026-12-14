@@ -1,0 +1,18 @@
+# Không đưa vào image: thư viện cài sẵn, dữ liệu, khóa bí mật, file tạm
+**/node_modules
+client/dist
+data
+.env
+.env.*
+!.env.example
+.git
+.github
+.vscode
+.idea
+deploy
+server/tests
+*.log
+/*.doc
+/*.docx
+/*.xls
+/*.xlsx
