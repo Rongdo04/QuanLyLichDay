@@ -1,0 +1,25 @@
+# Chạy phần mềm bằng Docker:
+#   1. Chép .env.example thành .env rồi sửa (mật khẩu siêu quản trị, GEMINI_API_KEY)
+#   2. docker compose up -d          → mở http://localhost:3000
+# Cập nhật lên bản mới:   docker compose pull && docker compose up -d
+# Dữ liệu nằm trong volume "qlld-data", không mất khi cập nhật hay xóa container.
+# Sao lưu volume ra file:  docker compose exec qlld tar -czf - -C / data > du-lieu.tar.gz
+name: quanlylichday   # cố định tên volume dữ liệu dù thư mục đặt tên gì
+
+services:
+  qlld:
+    image: ghcr.io/rongdo04/quanlylichday:latest
+    build: .                      # không kéo được image thì "docker compose up -d --build" để tự build
+    container_name: qlld
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      # Chỉ máy này vào được. Muốn máy khác trong mạng LAN vào thẳng: đổi thành "3000:3000"
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - qlld-data:/data
+
+volumes:
+  qlld-data:
