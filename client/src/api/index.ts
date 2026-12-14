@@ -167,6 +167,9 @@ export const api = {
   saoLuu: {
     ds: () => goiApi<{ thu_muc: string; ban: BanSaoLuu[] }>('/sao-luu'),
     tao: () => goiApi<BanSaoLuu>('/sao-luu', { method: 'POST' }),
+    urlTaiVe: () => '/api/sao-luu/tai-ve',
+    khoiPhuc: (file: File) =>
+      goiApi<{ ban_truoc: BanSaoLuu; so_mau_de: number }>('/sao-luu/khoi-phuc', { body: formFile(file) }),
   },
   nhap: {
     xemTruoc: (file: File) => {

@@ -40,7 +40,7 @@ export const xuLyLoi: ErrorRequestHandler = (err, _req, res, _next) => {
   // Lỗi tải file lên (multer)
   if (err?.name === 'MulterError') {
     const loi =
-      err.code === 'LIMIT_FILE_SIZE' ? 'File quá lớn (tối đa 20 MB)' : `Lỗi tải file lên: ${err.message}`;
+      err.code === 'LIMIT_FILE_SIZE' ? 'File quá lớn, vượt dung lượng cho phép' : `Lỗi tải file lên: ${err.message}`;
     res.status(400).json({ loi });
     return;
   }
