@@ -66,6 +66,34 @@ Vào mục **Đề thi**. Đề là đề lý thuyết tự luận, mỗi lần 
 - **Chuyển dữ liệu sang máy khác** (*Cài đặt → Chuyển dữ liệu sang máy khác*): bấm *Tải dữ liệu về* trên máy cũ để lấy file `.zip` (gồm dữ liệu và mẫu đề đã tải lên), sang máy mới đăng nhập rồi bấm *Khôi phục từ file…* và chọn file đó. Mỗi người tự làm với tài khoản của mình.
 - **Khôi phục từ bản sao lưu:** cũng dùng *Khôi phục từ file…*, chọn file `.db` (`giangday.db` hoặc `giangday_YYYYMMDD_HHmmss.db` trong thư mục sao lưu). Dữ liệu từ phiên bản cũ được tự nâng cấp. Trước khi thay, phần mềm tự sao lưu dữ liệu hiện tại nên có thể quay lại.
 
+## Đưa lên máy chủ (Oracle Cloud…)
+
+Phần mềm chạy trên một máy Ubuntu: Nginx nhận HTTPS rồi chuyển vào phần mềm ở `127.0.0.1:3000`. Dữ liệu nằm ở `/var/lib/qlld/data`, tách khỏi mã nguồn nên cập nhật không đụng tới dữ liệu. Các file nằm trong thư mục `deploy/`.
+
+**Cài lần đầu** (Oracle Cloud Free: nên chọn máy Ampere A1, Ubuntu 24.04):
+
+1. Oracle Cloud → VCN → Security List: mở Ingress TCP **80** và **443**.
+2. SSH vào máy rồi chạy:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/Rongdo04/QuanLyLichDay/main/deploy/cai-dat-may-chu.sh
+   sudo TEN_MIEN=lich.example.com bash cai-dat-may-chu.sh
+   ```
+   Repo riêng tư: thêm `REPO=git@github.com:Rongdo04/QuanLyLichDay.git`, script sẽ in deploy key để dán vào GitHub.
+3. Sửa `/opt/qlld/app/.env` (mật khẩu siêu quản trị, `GEMINI_API_KEY`), rồi `sudo systemctl restart qlld`.
+4. HTTPS: `sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d lich.example.com`.
+5. Đăng nhập và dùng *Cài đặt → Khôi phục từ file…* để đưa dữ liệu cũ lên.
+
+**Cập nhật tự động (GitHub Actions):** mỗi lần push, `.github/workflows/ci-cd.yml` kiểm tra kiểu, chạy test và build. Push lên `main` mà đạt thì nó SSH vào máy chủ chạy `deploy/deploy.sh`. Script cài thư viện, build, dừng phần mềm, **sao lưu toàn bộ thư mục dữ liệu** vào `/var/lib/qlld/sao-luu-deploy/` (giữ 10 bản), rồi chạy bản mới và kiểm tra. Bản mới không chạy được thì tự trả lại dữ liệu từ bản sao lưu đó và quay lại mã nguồn cũ; dữ liệu của bản lỗi được để riêng ở `/var/lib/qlld/data.loi_<thời điểm>` để xem lại, xem xong có thể xóa. Cần đặt các secret trong GitHub (*Settings → Secrets and variables → Actions*):
+
+| Secret | Giá trị |
+|---|---|
+| `DEPLOY_HOST` | IP hoặc tên miền máy chủ |
+| `DEPLOY_USER` | `ubuntu` (người dùng SSH có sudo) |
+| `DEPLOY_SSH_KEY` | khóa SSH riêng dùng để đăng nhập máy chủ (nên tạo khóa riêng cho việc này) |
+| `DEPLOY_KNOWN_HOSTS` | kết quả lệnh `ssh-keyscan <IP máy chủ>` (chống giả mạo máy chủ) |
+
+Chưa đặt `DEPLOY_HOST` thì chỉ kiểm tra, không deploy. Cập nhật thủ công: `sudo bash /opt/qlld/app/deploy/deploy.sh`. Xem nhật ký: `journalctl -u qlld -f`.
+
 ## Dành cho người phát triển
 
 ```
