@@ -1,0 +1,26 @@
+# Chạy phần mềm như một dịch vụ, tự khởi động cùng máy và tự chạy lại khi bị lỗi.
+# Cài: sudo cp deploy/qlld.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now qlld
+[Unit]
+Description=Quan ly lich day
+After=network.target
+
+[Service]
+User=qlld
+WorkingDirectory=/opt/qlld/app/server
+Environment=NODE_ENV=production
+Environment=DATA_DIR=/var/lib/qlld/data
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=HOME=/var/lib/qlld
+ExecStart=/opt/qlld/app/node_modules/.bin/tsx src/index.ts
+Restart=always
+RestartSec=3
+# Hạn chế quyền: chỉ ghi được vào thư mục dữ liệu
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/qlld/data
+
+[Install]
+WantedBy=multi-user.target

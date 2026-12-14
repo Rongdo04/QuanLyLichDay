@@ -1,0 +1,71 @@
+# Mỗi lần push / pull request: kiểm tra kiểu, chạy test, build giao diện.
+# Push lên main và test đạt → SSH vào máy chủ, chạy deploy/deploy.sh đúng commit vừa kiểm tra.
+# Cần các secret (repo → Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST        địa chỉ IP / tên miền máy chủ
+#   DEPLOY_USER        người dùng SSH có sudo (Oracle Ubuntu: ubuntu)
+#   DEPLOY_SSH_KEY     khóa SSH riêng (private key) để đăng nhập
+#   DEPLOY_KNOWN_HOSTS (nên có) kết quả của: ssh-keyscan <địa chỉ máy chủ>
+# Chưa đặt DEPLOY_HOST thì chỉ kiểm tra, bỏ qua bước deploy.
+name: CI/CD
+
+on:
+  push:
+    branches: [main, develop, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kiem-tra:
+    name: Kiểm tra và build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Kiểm tra kiểu (server)
+        run: npm run typecheck -w server
+      - name: Test
+        run: npm test
+      - name: Build giao diện (gồm kiểm tra kiểu client)
+        run: npm run build
+
+  deploy:
+    name: Deploy lên máy chủ
+    needs: kiem-tra
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+    steps:
+      - name: Chưa cấu hình máy chủ
+        if: env.DEPLOY_HOST == ''
+        run: echo "::notice::Chưa đặt secret DEPLOY_HOST, bỏ qua deploy"
+      - name: Chuẩn bị SSH
+        if: env.DEPLOY_HOST != ''
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          if [ -n "$KNOWN_HOSTS" ]; then printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else ssh-keyscan -H "$DEPLOY_HOST" > ~/.ssh/known_hosts 2>/dev/null; fi
+      - name: Deploy
+        if: env.DEPLOY_HOST != ''
+        env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "sudo bash /opt/qlld/app/deploy/deploy.sh ${{ github.sha }}"
