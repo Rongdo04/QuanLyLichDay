@@ -35,4 +35,5 @@ Mỗi tài khoản có dữ liệu riêng hoàn toàn, không ai thấy dữ li�
 - **Nộp bảng giờ giảng**: Xuất / Nhập Excel → chọn trường → Tải file Excel (chọn "Tháng này" nếu nộp theo tháng).
 - **Đưa dữ liệu Excel cũ vào**: Xuất / Nhập Excel → kéo thả file → kiểm tra bảng xem trước → Xác nhận.
 - **Sao lưu**: phần mềm tự sao lưu mỗi ngày (giữ 30 bản); có nút "Sao lưu ngay" trong Cài đặt.
+- **Chuyển dữ liệu sang máy khác / khôi phục**: Cài đặt → "Chuyển dữ liệu sang máy khác". Bấm "Tải dữ liệu về" để lấy file .zip; trên máy mới đăng nhập rồi bấm "Khôi phục từ file…" và chọn file .zip đó (hoặc file .db sao lưu cũ). Dữ liệu hiện tại được tự sao lưu trước khi bị thay.
 - **AI soạn câu hỏi / trợ lý**: cần API key đặt trong file .env của máy chủ (GEMINI_API_KEY), người quản trị máy chủ cài đặt.

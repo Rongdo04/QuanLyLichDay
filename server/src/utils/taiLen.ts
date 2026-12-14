@@ -2,13 +2,15 @@ import type { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { chayTrongKhongGian, layKhongGian } from '../db/connection.js';
 
-// Nhận 1 file tải lên (giữ trong bộ nhớ, tối đa 20 MB)
-const multerBoNho = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 1 } });
+// Nhận 1 file tải lên (giữ trong bộ nhớ, mặc định tối đa 20 MB)
+const taoMulter = (soMB: number) =>
+  multer({ storage: multer.memoryStorage(), limits: { fileSize: soMB * 1024 * 1024, files: 1 } });
+const multerBoNho = taoMulter(20);
 
 // multer gọi tiếp từ sự kiện của luồng dữ liệu nên mất ngữ cảnh người dùng → gắn lại cho bước sau
 export const upload = {
-  single(ten: string) {
-    const xuLy = multerBoNho.single(ten);
+  single(ten: string, toiDaMB?: number) {
+    const xuLy = (toiDaMB ? taoMulter(toiDaMB) : multerBoNho).single(ten);
     return (req: Request, res: Response, next: NextFunction) => {
       const kg = layKhongGian();
       xuLy(req, res, (loi?: unknown) => (kg ? chayTrongKhongGian(kg, () => next(loi)) : next(loi)));
