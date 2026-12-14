@@ -18,6 +18,7 @@ main() {
   if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
     curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
   fi
+  apt-get update
   DEBIAN_FRONTEND=noninteractive apt-get install -y nodejs git nginx build-essential python3 curl iptables-persistent
 
   echo "== 2. Tạo người dùng $APP_USER và thư mục"
@@ -67,7 +68,7 @@ main() {
   netfilter-persistent save
 
   echo "== 7. Build và chạy lần đầu"
-  bash "$APP_DIR/deploy/deploy.sh"
+  NHANH="$NHANH" bash "$APP_DIR/deploy/deploy.sh"
 
   echo
   echo "Xong. Còn lại:"
