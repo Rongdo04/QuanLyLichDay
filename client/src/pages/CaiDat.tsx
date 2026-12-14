@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, khoa } from '../api';
 import type { CaiDat, MaNhaCungCap, NgayNghi } from '../api/types';
@@ -196,6 +196,7 @@ export function TrangCaiDat() {
       </form>
 
       <SaoLuu />
+      <ChuyenDuLieu />
       <DoiMatKhau />
       <KhoaAi />
     </>
@@ -308,6 +309,58 @@ function SaoLuu() {
       {data && data.ban.length > 10 && (
         <p className="px-4 py-2 text-xs text-slate-500">… và {data.ban.length - 10} bản cũ hơn</p>
       )}
+    </div>
+  );
+}
+
+// Mang dữ liệu sang máy khác: tải gói .zip về, hoặc khôi phục từ gói .zip / file .db cũ
+function ChuyenDuLieu() {
+  const chonFile = useRef<HTMLInputElement>(null);
+  const khoiPhuc = useMutation({
+    mutationFn: api.saoLuu.khoiPhuc,
+    onSuccess: (kq) => {
+      thongBao(`Đã khôi phục dữ liệu. Dữ liệu trước đó được sao lưu tại ${kq.ban_truoc.ten}`);
+      // Nạp lại toàn bộ trang để mọi màn hình hiện dữ liệu mới
+      setTimeout(() => window.location.reload(), 1200);
+    },
+  });
+
+  function daChon(file: File | undefined) {
+    if (chonFile.current) chonFile.current.value = '';
+    if (!file) return;
+    const dongY = confirm(
+      `Khôi phục từ "${file.name}"?\n\nToàn bộ dữ liệu hiện tại của bạn (trường, lớp, buổi dạy, đề thi…) sẽ được thay bằng dữ liệu trong file. ` +
+        'Phần mềm sẽ tự sao lưu dữ liệu hiện tại trước khi thay.',
+    );
+    if (dongY) khoiPhuc.mutate(file);
+  }
+
+  return (
+    <div className="the mt-4">
+      <div className="the-dau">
+        <div>
+          <h2 className="font-medium">Chuyển dữ liệu sang máy khác</h2>
+          <p className="text-xs text-slate-500">
+            Tải dữ liệu về (file .zip) rồi khôi phục trên máy kia. Cũng khôi phục được từ file .db cũ (giangday.db hoặc
+            file trong thư mục backups).
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <a className="btn-phu" href={api.saoLuu.urlTaiVe()} download>
+            Tải dữ liệu về
+          </a>
+          <button className="btn-chinh" onClick={() => chonFile.current?.click()} disabled={khoiPhuc.isPending}>
+            {khoiPhuc.isPending ? 'Đang khôi phục…' : 'Khôi phục từ file…'}
+          </button>
+          <input
+            ref={chonFile}
+            type="file"
+            accept=".zip,.db"
+            className="hidden"
+            onChange={(e) => daChon(e.target.files?.[0])}
+          />
+        </div>
+      </div>
     </div>
   );
 }
