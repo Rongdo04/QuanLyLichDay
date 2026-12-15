@@ -398,7 +398,7 @@ describe('AI soạn câu hỏi', () => {
     expect(r.body.loi).toContain('GEMINI_API_KEY');
     const tt = (await api().get('/api/ai').expect(200)).body;
     expect(tt).toMatchObject({ dang_dung: 'gemini', co_khoa: false, mo_hinh: 'gemini-3.6-flash' });
-    expect(tt.nha_cung_cap.map((n: { ma: string }) => n.ma)).toEqual(['gemini', 'claude']);
+    expect(tt.nha_cung_cap.map((n: { ma: string }) => n.ma)).toEqual(['gemini', 'claude', 'muse']);
     expect(tt.nha_cung_cap[0].bien_moi_truong).toBe('GEMINI_API_KEY');
     await api().post('/api/ai/kiem-tra').send({ nha_cung_cap: 'gemini' }).expect(400);
   });

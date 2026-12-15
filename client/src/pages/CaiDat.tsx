@@ -365,10 +365,11 @@ function ChuyenDuLieu() {
   );
 }
 
-// AI soạn câu hỏi: chọn Gemini (miễn phí) hoặc Claude. API key đặt trong file .env của máy chủ, giao diện chỉ hiện trạng thái.
+// AI soạn câu hỏi: chọn Gemini (miễn phí), Claude hoặc Muse (chọn Muse thì Trợ lý AI cũng dùng Muse). API key đặt trong file .env của máy chủ, giao diện chỉ hiện trạng thái.
 const HUONG_DAN_KEY: Record<MaNhaCungCap, { url: string; chu: string }> = {
   gemini: { url: 'https://aistudio.google.com/apikey', chu: 'Lấy key miễn phí tại Google AI Studio (aistudio.google.com/apikey), đăng nhập bằng tài khoản Google.' },
   claude: { url: 'https://console.anthropic.com/settings/keys', chu: 'Tạo key tại console.anthropic.com (trả phí theo lượt dùng).' },
+  muse: { url: 'https://dev.meta.ai/', chu: 'Tạo key tại dev.meta.ai → API keys (trả phí theo lượt dùng). Chọn Muse thì Trợ lý AI cũng chạy bằng Muse.' },
 };
 
 function KhoaAi() {
@@ -378,6 +379,7 @@ function KhoaAi() {
     mutationFn: (ma: MaNhaCungCap) => api.ai.chon(ma),
     onSuccess: (d, ma) => {
       qc.setQueryData(khoa.ai, d);
+      void qc.invalidateQueries({ queryKey: khoa.troLy });
       thongBao(`Đã chuyển sang dùng ${d.nha_cung_cap.find((n) => n.ma === ma)?.ten}`);
     },
   });

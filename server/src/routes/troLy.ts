@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { layKhongGian } from '../db/connection.js';
-import { layKhoaApi } from '../services/aiSoanCau.js';
+import { nhaCungCapTroLy } from '../services/aiSoanCau.js';
 import { hoiTroLy } from '../services/troLy/troLy.js';
 import { bocAsync, LoiApp } from '../utils/loi.js';
 import { z } from '../utils/zod.js';
 
 // Trợ lý AI hỏi đáp về lịch dạy và tiền. Lịch sử chat do trình duyệt giữ, server không lưu.
 
-const SO_CAU_MOI_PHUT = 15; // mọi tài khoản dùng chung key Gemini trong .env
+const SO_CAU_MOI_PHUT = 15; // mọi tài khoản dùng chung key trong .env
 const daHoi = new Map<number, number[]>();
 
 function kiemTraLuot() {
@@ -35,7 +35,8 @@ const schemaHoi = z.object({
 export const troLyRouter = Router();
 
 troLyRouter.get('/', (_req, res) => {
-  res.json({ co_khoa: !!layKhoaApi('gemini') });
+  const { ten, bien_moi_truong, khoa } = nhaCungCapTroLy();
+  res.json({ co_khoa: !!khoa, ten, bien_moi_truong });
 });
 
 troLyRouter.post(
