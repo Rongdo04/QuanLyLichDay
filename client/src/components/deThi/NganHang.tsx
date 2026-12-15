@@ -675,7 +675,7 @@ function AiSoan({ monId, dsChuDe, onXong }: { monId: number; dsChuDe: string[]; 
           .
         </p>
         <p>
-          Người quản trị máy chủ thêm dòng <code className="font-mono">GEMINI_API_KEY=…</code> vào file <code className="font-mono">.env</code>{' '}
+          Người quản trị máy chủ thêm dòng <code className="font-mono">{ai?.nha_cung_cap.find((n) => n.ma === ai.dang_dung)?.bien_moi_truong ?? 'GEMINI_API_KEY'}=…</code> vào file <code className="font-mono">.env</code>{' '}
           ở thư mục gốc rồi khởi động lại phần mềm.
         </p>
         <Link className="btn-chinh" to="/cai-dat#ai">

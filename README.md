@@ -21,13 +21,15 @@ Máy cần cài **Node.js bản LTS** (https://nodejs.org). Không muốn cài N
 
 Bấm nút tròn ở **góc phải dưới** màn hình để hỏi bằng lời, ví dụ: *"Dạy xong tất cả các lớp thì tôi nhận bao nhiêu?"*, *"Tiền di chuyển ở từng cơ sở là bao nhiêu?"*, *"Tháng nào tôi được nhiều tiền nhất?"*, *"Làm sao đổi thuế của trường?"*.
 
-- Số tiền do phần mềm tính theo đúng quy tắc của trang Tổng quan. AI (Gemini) chỉ hiểu câu hỏi, chọn số liệu cần lấy rồi diễn đạt lại.
-- Cần API key Gemini trong file `.env` (xem phần *AI* bên dưới). Câu hỏi và số liệu liên quan được gửi tới Google để trả lời.
+- Số tiền do phần mềm tính theo đúng quy tắc của trang Tổng quan. AI (Gemini, hoặc Muse nếu chọn trong Cài đặt) chỉ hiểu câu hỏi, chọn số liệu cần lấy rồi diễn đạt lại.
+- Cần API key trong file `.env` (xem phần *AI* bên dưới). Câu hỏi và số liệu liên quan được gửi tới Google (hoặc Meta, nếu chọn Muse) để trả lời.
 - Lịch sử trò chuyện không được lưu: tải lại trang là mất.
 
 ## Khóa API cho AI
 
 Chép `.env.example` thành `.env` rồi điền `GEMINI_API_KEY=` (lấy key miễn phí tại https://aistudio.google.com/apikey), khởi động lại phần mềm. Key **chỉ đặt trong `.env`**, không lưu trong dữ liệu, nên không lên GitHub và không nằm trong bản sao lưu. Mọi tài khoản dùng chung key này cho *AI soạn câu hỏi* và *Trợ lý AI*.
+
+Muốn dùng **Muse của Meta** (trả phí): tạo key tại https://dev.meta.ai (mục *API keys*), điền `MUSE_API_KEY=` trong `.env`, khởi động lại, rồi vào *Cài đặt → AI soạn câu hỏi* chọn **Muse** và bấm *Gọi thử key*. Khi đó cả *AI soạn câu hỏi* và *Trợ lý AI* đều chạy bằng Muse. Mặc định dùng `muse-spark-1.3`; muốn rẻ hơn thì đặt `MUSE_MODEL=muse-ember-1.1`.
 
 ## Sinh đề thi
 

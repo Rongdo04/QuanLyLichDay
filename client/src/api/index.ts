@@ -19,6 +19,7 @@ import type {
   ThongTinDe,
   TrangThaiAi,
   KetQuaTroLy,
+  TrangThaiTroLy,
   TinNhanTroLy,
   YeuCauAiSoan,
   Buoi,
@@ -231,7 +232,7 @@ export const api = {
     kiemTra: (ma: MaNhaCungCap) => goiApi<TrangThaiAi>('/ai/kiem-tra', { method: 'POST', json: { nha_cung_cap: ma } }),
   },
   troLy: {
-    trangThai: () => goiApi<{ co_khoa: boolean }>('/tro-ly'),
+    trangThai: () => goiApi<TrangThaiTroLy>('/tro-ly'),
     hoi: (cau_hoi: string, lich_su: TinNhanTroLy[]) => goiApi<KetQuaTroLy>('/tro-ly', { json: { cau_hoi, lich_su } }),
   },
   // Tải file: dùng đường dẫn trực tiếp cho thẻ <a>

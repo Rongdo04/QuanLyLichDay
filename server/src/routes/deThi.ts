@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { dsMauDe, docTepMau, layMauDe, suaMauDe, taoMauDe, thayTepMau, xoaMauDe } from '../repositories/mauDe.js';
 import { layTruong } from '../repositories/truong.js';
-import { chonNhaCungCap, kiemTraKhoa, trangThaiKhoa } from '../services/aiSoanCau.js';
+import { MA_NHA_CUNG_CAP, chonNhaCungCap, kiemTraKhoa, trangThaiKhoa } from '../services/aiSoanCau.js';
 import { docFileWord } from '../services/chuyenDoc.js';
 import { CAC_O_DIEN, kiemTraMau } from '../services/mauWord.js';
 import { dsDeThi, fileDeThi, goiYDeThi, layDeThi, taoDeThi, xemTruocDe, xoaDeThi } from '../services/sinhDe.js';
@@ -204,7 +204,7 @@ aiRouter.get('/', (_req, res) => {
   res.json(trangThaiKhoa());
 });
 
-const schemaNhaCungCap = z.object({ nha_cung_cap: z.enum(['gemini', 'claude']) });
+const schemaNhaCungCap = z.object({ nha_cung_cap: z.enum(MA_NHA_CUNG_CAP) });
 
 // Chọn nhà cung cấp đang dùng. API key chỉ đặt trong file .env của máy chủ, không nhận qua API.
 aiRouter.put('/', (req, res) => {

@@ -7,12 +7,14 @@ import type { CauHoi, MucDo } from '../repositories/cauHoi.js';
 import type { Mon } from '../repositories/mon.js';
 import { LoiApp } from '../utils/loi.js';
 import { dinhDangDiem, NHAN_MUC_DO } from './bocDe.js';
+import { goiMuse, LoiMuse, moHinhMuse } from './muse.js';
 
 // AI soạn câu hỏi tự luận lý thuyết kèm đáp án cho ngân hàng câu hỏi.
-// Hỗ trợ Gemini (Google, có gói miễn phí — mặc định) và Claude (Anthropic, trả phí).
+// Hỗ trợ Gemini (Google, có gói miễn phí — mặc định), Claude (Anthropic, trả phí) và Muse (Meta, trả phí).
 // Câu AI soạn chỉ là bản nháp: thầy duyệt, sửa rồi mới lưu vào ngân hàng.
 
-export type MaNhaCungCap = 'gemini' | 'claude';
+export const MA_NHA_CUNG_CAP = ['gemini', 'claude', 'muse'] as const;
+export type MaNhaCungCap = (typeof MA_NHA_CUNG_CAP)[number];
 
 // ---- Kết quả AI phải trả về ----
 
@@ -29,7 +31,7 @@ const SchemaKetQua = z4.object({
 });
 type KetQuaAi = z4.infer<typeof SchemaKetQua>;
 
-// JSON Schema cho Gemini (bỏ khóa $schema)
+// JSON Schema cho Gemini và Muse (bỏ khóa $schema)
 const { $schema: _boQua, ...JSON_SCHEMA_KET_QUA } = z4.toJSONSchema(SchemaKetQua) as Record<string, unknown>;
 
 // ---- Các nhà cung cấp ----
@@ -135,7 +137,36 @@ const CLAUDE: NhaCungCap = {
   },
 };
 
-const NHA_CUNG_CAP: Record<MaNhaCungCap, NhaCungCap> = { gemini: GEMINI, claude: CLAUDE };
+const MUSE: NhaCungCap = {
+  ten: 'Muse (Meta)',
+  get mo_hinh() {
+    return moHinhMuse();
+  },
+  mien_phi: false,
+  bien_moi_truong: 'MUSE_API_KEY',
+  async soan(khoa, heThong, noiDung) {
+    const r = await goiMuse(
+      khoa,
+      {
+        messages: [
+          { role: 'system', content: heThong },
+          { role: 'user', content: noiDung },
+        ],
+        reasoning_effort: 'medium',
+        response_format: { type: 'json_schema', json_schema: { name: 'cau_hoi_thi', strict: true, schema: JSON_SCHEMA_KET_QUA } },
+      },
+      5 * 60 * 1000,
+    );
+    if (r.refusal || r.finish_reason === 'content_filter') throw new LoiApp(422, 'AI từ chối soạn nội dung này. Hãy diễn đạt lại yêu cầu.');
+    if (r.finish_reason === 'length') throw new LoiApp(422, 'AI trả lời quá dài nên bị cắt. Hãy giảm số câu mỗi lần soạn.');
+    return docJson(r.content ?? undefined);
+  },
+  async kiemTra(khoa) {
+    await goiMuse(khoa, { messages: [{ role: 'user', content: 'Trả lời đúng một chữ: OK' }], reasoning_effort: 'minimal' }, 30_000);
+  },
+};
+
+const NHA_CUNG_CAP: Record<MaNhaCungCap, NhaCungCap> = { gemini: GEMINI, claude: CLAUDE, muse: MUSE };
 
 // Dùng trong test: thay cách gọi AI thật bằng hàm giả
 export function datNhaCungCap(ma: MaNhaCungCap, thay: Partial<Pick<NhaCungCap, 'soan' | 'kiemTra'>>) {
@@ -174,7 +205,15 @@ export function layKhoaApi(ma: MaNhaCungCap): string | null {
 }
 
 export function nhaCungCapDangDung(): MaNhaCungCap {
-  return docCaiDat(KHOA_CHON) === 'claude' ? 'claude' : 'gemini';
+  const chon = docCaiDat(KHOA_CHON);
+  return MA_NHA_CUNG_CAP.find((m) => m === chon) ?? 'gemini';
+}
+
+// Trợ lý hỏi đáp chạy bằng Gemini hoặc Muse; đang chọn Claude thì trợ lý vẫn dùng Gemini
+export function nhaCungCapTroLy() {
+  const ma = nhaCungCapDangDung() === 'muse' ? 'muse' : 'gemini';
+  const { ten, bien_moi_truong } = NHA_CUNG_CAP[ma];
+  return { ma, ten, bien_moi_truong, khoa: layKhoaApi(ma) } as const;
 }
 
 // Chỉ hiện vài ký tự đầu/cuối, không bao giờ trả key đầy đủ ra giao diện
@@ -193,7 +232,7 @@ export function trangThaiKhoa() {
       khoa_an: khoa ? `${khoa.slice(0, 5)}…${khoa.slice(-4)}` : null,
     };
   };
-  const ds = (['gemini', 'claude'] as const).map(moTa);
+  const ds = MA_NHA_CUNG_CAP.map(moTa);
   const hienTai = ds.find((d) => d.ma === dangDung)!;
   return { dang_dung: dangDung, co_khoa: hienTai.co_khoa, mo_hinh: hienTai.mo_hinh, ten: hienTai.ten, nha_cung_cap: ds };
 }
@@ -306,6 +345,15 @@ export function loiAi(e: unknown, ma: MaNhaCungCap): LoiApp {
     if (e.status >= 500) return new LoiApp(502, 'Máy chủ Gemini đang quá tải (đã thử cả các mô hình dự phòng). Chờ vài phút rồi thử lại.');
     return new LoiApp(400, `Gemini báo lỗi: ${e.message}`);
   }
+  if (e instanceof LoiMuse) {
+    if (e.status === 401) return new LoiApp(400, 'API key Muse không đúng hoặc đã bị xóa');
+    if (e.status === 402) return new LoiApp(402, 'Tài khoản Meta Model API chưa có thanh toán hoặc đã hết tiền. Kiểm tra tại dev.meta.ai');
+    if (e.status === 403) return new LoiApp(400, 'API key Muse không có quyền dùng mô hình này (kiểm tra tài khoản tại dev.meta.ai)');
+    if (e.status === 404) return new LoiApp(400, `Không có mô hình Muse "${moHinhMuse()}". Kiểm tra MUSE_MODEL trong file .env.`);
+    if (e.status === 429) return new LoiApp(429, 'Gọi Muse quá nhiều trong thời gian ngắn, chờ một lát rồi thử lại');
+    if (e.status >= 500) return new LoiApp(502, 'Máy chủ Muse đang lỗi hoặc quá tải. Chờ vài phút rồi thử lại.');
+    return new LoiApp(400, `Muse báo lỗi: ${e.message}`);
+  }
   if (e instanceof Anthropic.AuthenticationError) return new LoiApp(400, 'API key Claude không đúng hoặc đã bị thu hồi');
   if (e instanceof Anthropic.PermissionDeniedError) return new LoiApp(400, 'API key Claude không có quyền dùng mô hình này');
   if (e instanceof Anthropic.RateLimitError) return new LoiApp(429, 'Gọi AI quá nhiều trong thời gian ngắn, chờ một lát rồi thử lại');
@@ -318,7 +366,7 @@ export function loiAi(e: unknown, ma: MaNhaCungCap): LoiApp {
   if (e instanceof Anthropic.APIError) return new LoiApp(502, `AI đang lỗi (${e.status ?? '?'}), thử lại sau`);
   if (e instanceof Error && (e.name === 'AbortError' || e.name === 'TimeoutError'))
     return new LoiApp(504, 'AI trả lời quá lâu. Hãy thử lại hoặc giảm số câu mỗi lần soạn.');
-  // Lỗi mạng của fetch (Gemini SDK)
+  // Lỗi mạng của fetch (Gemini SDK, Muse)
   if (e instanceof TypeError && /fetch|network|ENOTFOUND|ECONN/i.test(`${e.message} ${(e as { cause?: Error }).cause?.message ?? ''}`))
     return new LoiApp(503, 'Không kết nối được tới AI. Kiểm tra mạng Internet rồi thử lại.');
   return new LoiApp(500, `Lỗi khi gọi ${ten}: ${(e as Error).message}`);

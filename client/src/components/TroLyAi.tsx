@@ -109,7 +109,7 @@ export function TroLyAi() {
       <div ref={cuon} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
         {trangThai && !trangThai.co_khoa && (
           <div className="rounded-md bg-amber-50 p-3 text-sm text-amber-800">
-            Trợ lý cần API key Gemini. Người quản trị máy chủ thêm dòng <code className="font-mono">GEMINI_API_KEY=…</code> vào file{' '}
+            Trợ lý cần API key của {trangThai.ten}. Người quản trị máy chủ thêm dòng <code className="font-mono">{trangThai.bien_moi_truong}=…</code> vào file{' '}
             <code className="font-mono">.env</code> rồi khởi động lại phần mềm.
           </div>
         )}
@@ -126,7 +126,7 @@ export function TroLyAi() {
               </button>
             ))}
             <p className="pt-1 text-xs text-slate-400">
-              Câu hỏi và số liệu liên quan được gửi tới Gemini (Google) để trả lời. Số tiền do phần mềm tính, AI chỉ diễn đạt lại.
+              Câu hỏi và số liệu liên quan được gửi tới {trangThai?.ten ?? 'AI'} để trả lời. Số tiền do phần mềm tính, AI chỉ diễn đạt lại.
             </p>
           </div>
         )}
