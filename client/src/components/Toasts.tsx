@@ -9,7 +9,7 @@ const MAU = {
 export function Toasts() {
   const ds = useThongBao();
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-80 flex-col gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col sm:left-auto sm:w-80 gap-2" aria-live="polite">
       {ds.map((t) => (
         <div
           key={t.id}

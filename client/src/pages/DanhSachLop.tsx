@@ -88,7 +88,7 @@ export function TrangDanhSachLop() {
       </TieuDeTrang>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <select className="o-nhap w-auto" aria-label="Lọc theo trường" value={truongId} onChange={(e) => doiLoc('truong', e.target.value)}>
+        <select className="o-nhap sm:w-auto" aria-label="Lọc theo trường" value={truongId} onChange={(e) => doiLoc('truong', e.target.value)}>
           <option value="">Tất cả trường</option>
           {dsTruong?.map((t) => (
             <option key={t.id} value={t.id}>
@@ -97,7 +97,7 @@ export function TrangDanhSachLop() {
           ))}
         </select>
         <select
-          className="o-nhap w-auto"
+          className="o-nhap sm:w-auto"
           aria-label="Lọc theo trạng thái"
           value={trangThai}
           onChange={(e) => doiLoc('trang-thai', e.target.value)}
@@ -110,7 +110,7 @@ export function TrangDanhSachLop() {
           ))}
         </select>
         <input
-          className="o-nhap w-56"
+          className="o-nhap sm:w-56"
           type="search"
           placeholder="Tìm tên sheet, học phần, mã lớp…"
           aria-label="Tìm lớp"
@@ -145,7 +145,7 @@ export function TrangDanhSachLop() {
             )}
           </TrongRong>
         ) : (
-          <table className="bang">
+          <table className="bang bang-the">
             <thead>
               <tr>
                 <th>Lớp / học phần</th>
@@ -172,19 +172,19 @@ export function TrangDanhSachLop() {
                       {!ky && l.ky_hoc_ten && ` · ${l.ky_hoc_ten}`}
                     </div>
                   </td>
-                  <td title={l.truong_ten}>{l.truong_ma}</td>
-                  <td className="text-right tabular-nums">
+                  <td data-nhan="Trường" title={l.truong_ten}>{l.truong_ma}</td>
+                  <td data-nhan="Đơn giá" className="text-right tabular-nums">
                     {dinhDangTien(l.don_gia)}
                     {l.tinh_theo === 'tiet' && <div className="text-xs text-slate-500">/ tiết</div>}
                   </td>
-                  <td>
+                  <td data-nhan="Tiến độ">
                     <ThanhTienDo da={l.soBuoi} keHoach={l.so_buoi_ke_hoach} />
                   </td>
-                  <td className="text-right font-medium tabular-nums">{dinhDangTien(l.tong)}</td>
-                  <td className="text-center">
+                  <td data-nhan="Tổng tiền" className="text-right font-medium tabular-nums">{dinhDangTien(l.tong)}</td>
+                  <td data-nhan="Đã thanh toán" className="text-center">
                     <input
                       type="checkbox"
-                      className="h-4 w-4 cursor-pointer accent-emerald-600"
+                      className="h-6 w-6 md:h-4 md:w-4 cursor-pointer accent-emerald-600"
                       aria-label={`Trường đã thanh toán lớp ${l.ten_sheet}`}
                       title="Tích khi trường đã thanh toán tiền lớp này"
                       checked={!!l.da_thanh_toan}
@@ -192,10 +192,10 @@ export function TrangDanhSachLop() {
                       onChange={(e) => thanhToan.mutate({ l, da: e.target.checked })}
                     />
                   </td>
-                  <td>
+                  <td data-nhan="Trạng thái">
                     <NhanTrangThai trangThai={l.trang_thai} />
                   </td>
-                  <td>
+                  <td className="o-rong">
                     <div className="flex justify-end gap-1.5">
                       <Link className="btn-chinh btn-nho" to={`/cham-buoi?lop=${l.id}`}>
                         Chấm buổi
@@ -221,8 +221,8 @@ export function TrangDanhSachLop() {
                 <td className="px-3 py-2" colSpan={4}>
                   {ds.length} lớp
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tongTien)}</td>
-                <td className="px-3 py-2 text-center text-xs font-normal text-slate-500" colSpan={2}>
+                <td data-nhan="Tổng tiền" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tongTien)}</td>
+                <td className="o-rong px-3 py-2 text-center text-xs font-normal text-slate-500" colSpan={2}>
                   Đã thanh toán {dinhDangTien(tienDaTT)} · còn {dinhDangTien(tongTien - tienDaTT)}
                 </td>
                 <td />

@@ -27,13 +27,13 @@ export function Modal({
   if (!mo) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-4"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-2 sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onDong()}
     >
-      <div role="dialog" aria-label={tieuDe} className={`the my-10 w-full ${rong} shadow-xl`}>
-        <div className="the-dau">
-          <h2 className="font-semibold text-slate-900">{tieuDe}</h2>
-          <button className="text-xl leading-none text-slate-400 hover:text-slate-600" onClick={onDong} aria-label="Đóng">
+      <div role="dialog" aria-label={tieuDe} className={`the my-2 w-full sm:my-10 ${rong} shadow-xl`}>
+        <div className="the-dau flex-nowrap">
+          <h2 className="min-w-0 break-words font-semibold text-slate-900">{tieuDe}</h2>
+          <button className="-my-2 -mr-2 flex h-10 w-10 items-center justify-center text-xl leading-none text-slate-400 hover:text-slate-600" onClick={onDong} aria-label="Đóng">
             ×
           </button>
         </div>
@@ -46,9 +46,9 @@ export function Modal({
 
 export function TheSoLieu({ nhan, giaTri, phu, noiBat }: { nhan: string; giaTri: string; phu?: string; noiBat?: boolean }) {
   return (
-    <div className={`the p-4 ${noiBat ? 'border-blue-200 bg-blue-50/50' : ''}`}>
+    <div className={`the p-3 sm:p-4 ${noiBat ? 'border-blue-200 bg-blue-50/50' : ''}`}>
       <div className="text-sm text-slate-500">{nhan}</div>
-      <div className={`mt-1 text-2xl font-semibold tabular-nums ${noiBat ? 'text-blue-800' : 'text-slate-900'}`}>{giaTri}</div>
+      <div className={`mt-1 whitespace-nowrap text-lg font-semibold sm:text-2xl tabular-nums ${noiBat ? 'text-blue-800' : 'text-slate-900'}`}>{giaTri}</div>
       {phu && <div className="mt-0.5 text-xs text-slate-500">{phu}</div>}
     </div>
   );

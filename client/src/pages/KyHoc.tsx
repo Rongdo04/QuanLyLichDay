@@ -56,7 +56,7 @@ export function TrangKyHoc() {
         </button>
       </TieuDeTrang>
 
-      <div className="the overflow-hidden">
+      <div className="the overflow-x-auto">
         {isLoading ? (
           <DangTai />
         ) : error ? (
@@ -66,7 +66,7 @@ export function TrangKyHoc() {
         ) : !ds?.length ? (
           <TrongRong>Chưa có kỳ học nào.</TrongRong>
         ) : (
-          <table className="bang">
+          <table className="bang bang-the">
             <thead>
               <tr>
                 <th>Tên kỳ</th>
@@ -84,10 +84,10 @@ export function TrangKyHoc() {
                       {k.ten}
                     </Link>
                   </td>
-                  <td className="tabular-nums">{dinhDangNgay(k.ngay_bat_dau)}</td>
-                  <td className="tabular-nums">{dinhDangNgay(k.ngay_ket_thuc)}</td>
-                  <td className="text-right tabular-nums">{k.so_lop}</td>
-                  <td>
+                  <td data-nhan="Từ ngày" className="tabular-nums">{dinhDangNgay(k.ngay_bat_dau)}</td>
+                  <td data-nhan="Đến ngày" className="tabular-nums">{dinhDangNgay(k.ngay_ket_thuc)}</td>
+                  <td data-nhan="Số lớp" className="text-right tabular-nums">{k.so_lop}</td>
+                  <td className="o-rong">
                     <div className="flex justify-end gap-1.5">
                       <button className="btn-chinh btn-nho" onClick={() => setThemLopCho(k)}>
                         + Thêm lớp

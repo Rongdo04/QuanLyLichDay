@@ -86,7 +86,7 @@ export function TroLyAi() {
     );
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex h-[min(640px,calc(100vh-2.5rem))] w-[min(420px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed inset-0 z-40 flex flex-col overflow-hidden border-slate-200 bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[min(640px,calc(100dvh-2.5rem))] sm:w-[min(420px,calc(100vw-2.5rem))] sm:rounded-xl sm:border">
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5">
         <div>
           <div className="font-medium">Trợ lý AI</div>
@@ -98,7 +98,7 @@ export function TroLyAi() {
               Làm mới
             </button>
           )}
-          <button className="rounded p-1 text-slate-500 hover:bg-slate-100" onClick={() => setMo(false)} aria-label="Đóng trợ lý">
+          <button className="rounded p-2 text-slate-500 hover:bg-slate-100 sm:p-1" onClick={() => setMo(false)} aria-label="Đóng trợ lý">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -150,7 +150,7 @@ export function TroLyAi() {
           ref={oNhap}
           rows={1}
           className="o-nhap max-h-32 resize-none"
-          placeholder="Nhập câu hỏi… (Enter để gửi, Shift+Enter xuống dòng)"
+          placeholder="Nhập câu hỏi…"
           value={chu}
           maxLength={2000}
           onChange={(e) => setChu(e.target.value)}

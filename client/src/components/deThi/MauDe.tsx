@@ -35,7 +35,7 @@ export function DanhSachMauDe() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-      <section className="the overflow-hidden">
+      <section className="the overflow-x-auto">
         <div className="the-dau">
           <div>
             <h2 className="font-medium">Mẫu đề theo trường</h2>
@@ -45,7 +45,7 @@ export function DanhSachMauDe() {
             + Tải mẫu lên
           </button>
         </div>
-        <table className="bang">
+        <table className="bang bang-the">
           <thead>
             <tr>
               <th>Mẫu</th>
@@ -62,10 +62,10 @@ export function DanhSachMauDe() {
                   <div className="font-medium">{m.ten}</div>
                   <div className="text-xs text-slate-500">{m.co_san ? 'Có sẵn trong phần mềm' : `Tải lên ${m.tao_luc.slice(0, 10).split('-').reverse().join('/')}`}</div>
                 </td>
-                <td>{m.truong_ma ?? <span className="text-slate-400">Mọi trường</span>}</td>
-                <td className="tabular-nums">{m.cau_truc.map(dinhDangDiem).join(' · ')}</td>
-                <td className="text-right tabular-nums">{m.thoi_gian} phút</td>
-                <td>
+                <td data-nhan="Trường">{m.truong_ma ?? <span className="text-slate-400">Mọi trường</span>}</td>
+                <td data-nhan="Điểm các câu" className="tabular-nums">{m.cau_truc.map(dinhDangDiem).join(' · ')}</td>
+                <td data-nhan="Thời gian" className="text-right tabular-nums">{m.thoi_gian} phút</td>
+                <td className="o-rong">
                   <div className="flex justify-end gap-1.5">
                     <a className="btn-phu btn-nho" href={api.mauDe.urlTai(m.id)} download>
                       Tải về
