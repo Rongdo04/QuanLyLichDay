@@ -31,11 +31,11 @@ function ChonKhoang({ tu, den, onDoi }: { tu: string; den: string; onDoi: (tu: s
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <input type="date" className="o-nhap w-40" aria-label="Từ ngày" value={tu} onChange={(e) => onDoi(e.target.value, den)} />
-        <span className="text-slate-400">→</span>
+        <input type="date" className="o-nhap sm:w-40" aria-label="Từ ngày" value={tu} onChange={(e) => onDoi(e.target.value, den)} />
+        <span className="hidden text-slate-400 sm:inline">→</span>
         <input
           type="date"
-          className="o-nhap w-40"
+          className="o-nhap sm:w-40"
           aria-label="Đến ngày"
           value={den}
           min={tu || undefined}
@@ -441,7 +441,7 @@ function NhapExcel() {
             </div>
 
             <div className="overflow-x-auto rounded-md border border-slate-200">
-              <table className="bang">
+              <table className="bang min-w-[52rem]">
                 <thead>
                   <tr>
                     <th className="w-10">Nhập</th>
@@ -580,7 +580,7 @@ function NhapExcel() {
         {!!lichSu?.length && (
           <details className="text-sm">
             <summary className="cursor-pointer text-slate-600">Lịch sử nhập ({lichSu.length})</summary>
-            <table className="bang mt-2">
+            <table className="bang bang-the mt-2">
               <thead>
                 <tr>
                   <th>Thời điểm</th>
@@ -595,9 +595,9 @@ function NhapExcel() {
                     <td className="tabular-nums">
                       {dinhDangNgay(l.nhap_luc.slice(0, 10))} {l.nhap_luc.slice(11, 16)}
                     </td>
-                    <td className="break-all">{l.ten_file}</td>
-                    <td>{l.truong_ma ?? '—'}</td>
-                    <td className="text-right tabular-nums">{l.so_lop}</td>
+                    <td className="o-rong break-all">{l.ten_file}</td>
+                    <td data-nhan="Trường">{l.truong_ma ?? '—'}</td>
+                    <td data-nhan="Số lớp" className="text-right tabular-nums">{l.so_lop}</td>
                   </tr>
                 ))}
               </tbody>

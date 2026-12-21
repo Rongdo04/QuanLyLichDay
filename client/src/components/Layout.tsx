@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api, khoa } from '../api';
@@ -20,10 +20,10 @@ const MENU = [
 ];
 
 const lopMenu = (dangChon: boolean) =>
-  `block rounded-md px-3 py-2 text-sm ${dangChon ? 'bg-blue-50 font-medium text-blue-700' : 'text-slate-700 hover:bg-slate-100'}`;
+  `block rounded-md px-3 py-3 text-sm lg:py-2 ${dangChon ? 'bg-blue-50 font-medium text-blue-700' : 'text-slate-700 hover:bg-slate-100'}`;
 
 const lopMenuCon = (dangChon: boolean) =>
-  `flex items-center justify-between gap-2 rounded-md py-1.5 pl-6 pr-3 text-sm ${
+  `flex items-center justify-between gap-2 rounded-md py-2.5 pl-6 pr-3 text-sm lg:py-1.5 ${
     dangChon ? 'bg-blue-50 font-medium text-blue-700' : 'text-slate-600 hover:bg-slate-100'
   }`;
 
@@ -53,7 +53,7 @@ function MenuLopHoc() {
         </Link>
         <button
           type="button"
-          className="rounded-md px-2 py-2 text-slate-500 hover:bg-slate-100"
+          className="rounded-md px-4 py-3 text-slate-500 hover:bg-slate-100 lg:px-2 lg:py-2"
           aria-label={mo ? 'Thu gọn kỳ học' : 'Mở danh sách kỳ học'}
           aria-expanded={mo}
           onClick={() => setMo(!mo)}
@@ -85,10 +85,53 @@ export function Layout() {
       thongBao('Đã đăng xuất');
     },
   });
+  // Màn hình nhỏ: menu là ngăn kéo, mở bằng nút ☰
+  const [moMenu, setMoMenu] = useState(false);
+  const nutMenu = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!moMenu) return;
+    const phim = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMoMenu(false);
+      nutMenu.current?.focus();
+    };
+    window.addEventListener('keydown', phim);
+    document.body.style.overflow = 'hidden'; // không cuộn trang phía sau ngăn kéo
+    return () => {
+      window.removeEventListener('keydown', phim);
+      document.body.style.overflow = '';
+    };
+  }, [moMenu]);
   const menu = toi?.la_quan_tri ? [...MENU, { to: '/tai-khoan', nhan: 'Tài khoản' }] : MENU;
   return (
-    <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-52 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div className="min-h-screen lg:flex">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-200 bg-white px-2 py-1.5 lg:hidden">
+        <button
+          ref={nutMenu}
+          type="button"
+          className="flex h-11 w-11 items-center justify-center rounded-md text-slate-700 hover:bg-slate-100"
+          aria-label="Mở menu"
+          aria-expanded={moMenu}
+          aria-controls="menu-chinh"
+          onClick={() => setMoMenu(true)}
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <Link to="/" className="font-semibold text-slate-900">
+          Quản lý giảng dạy
+        </Link>
+      </header>
+      {moMenu && <div className="fixed inset-0 z-50 bg-slate-900/40 lg:hidden" onClick={() => setMoMenu(false)} aria-hidden />}
+      <aside
+        id="menu-chinh"
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white transition-[transform,visibility] duration-200 motion-reduce:transition-none lg:visible lg:sticky lg:bottom-auto lg:z-auto lg:h-screen lg:w-52 lg:shrink-0 lg:translate-x-0 lg:transition-none ${
+          moMenu ? 'translate-x-0 shadow-xl lg:shadow-none' : 'invisible -translate-x-full'
+        }`}
+        // Chọn một trang trong menu thì đóng ngăn kéo
+        onClick={(e) => (e.target as HTMLElement).closest('a') && setMoMenu(false)}
+      >
         <div className="border-b border-slate-200 px-4 py-4">
           <div className="font-semibold text-slate-900">Quản lý giảng dạy</div>
           <div className="mt-0.5 truncate text-xs text-slate-500">
@@ -116,7 +159,7 @@ export function Layout() {
               >
                 {toi.ho_ten}
               </NavLink>
-              <button className="shrink-0 text-blue-700 hover:underline" onClick={() => dangXuat.mutate()} disabled={dangXuat.isPending}>
+              <button className="shrink-0 py-2 text-blue-700 hover:underline lg:py-0" onClick={() => dangXuat.mutate()} disabled={dangXuat.isPending}>
                 Đăng xuất
               </button>
             </div>
@@ -124,7 +167,7 @@ export function Layout() {
           <div className="text-slate-400">{caiDat?.nam_hoc ? `Năm học ${caiDat.nam_hoc}` : ''}</div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-6 py-5">
+      <main className="min-w-0 flex-1 px-4 pb-24 pt-4 lg:px-6 lg:py-5">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>

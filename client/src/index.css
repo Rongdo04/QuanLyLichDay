@@ -60,6 +60,96 @@
     @apply bg-slate-50/70;
   }
   .nhan-trang-thai {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+  }
+
+  /* ---- Điện thoại (dưới 768px) ---- */
+  @media (max-width: 767px) {
+    /* Chữ trong ô nhập từ 16px: nhỏ hơn thì iPhone tự phóng to trang khi bấm vào ô */
+    .o-nhap {
+      font-size: 16px;
+    }
+    .btn {
+      min-height: 2.5rem;
+    }
+    .btn-nho {
+      min-height: 2.25rem;
+      @apply px-3;
+    }
+    .the-dau {
+      @apply flex-wrap;
+    }
+    /* Ô lưới được co lại theo màn hình, không bị nội dung dài đẩy rộng ra */
+    .grid > * {
+      min-width: 0;
+    }
+
+    /* Bảng → thẻ: mỗi dòng là một thẻ hai cột, nhãn cột lấy từ data-nhan.
+       Ô đầu tiên và ô có class o-rong chiếm cả hàng. */
+    .bang-the,
+    .bang-the > tbody,
+    .bang-the > tfoot {
+      @apply block;
+    }
+    .bang-the > thead {
+      @apply hidden;
+    }
+    .bang-the > * > tr {
+      @apply grid grid-cols-2 gap-x-4 gap-y-2.5 border-b border-slate-200 px-4 py-3;
+    }
+    .bang-the > :last-child > tr:last-child {
+      @apply border-b-0;
+    }
+    .bang-the > * > tr > td {
+      @apply block w-auto border-0 p-0 text-left;
+    }
+    .bang-the > * > tr > td:first-child,
+    .bang-the > * > tr > td.o-rong {
+      grid-column: 1 / -1;
+    }
+    .bang-the > * > tr > td:empty {
+      @apply hidden;
+    }
+    .bang-the > * > tr > td[data-nhan]::before {
+      content: attr(data-nhan);
+      @apply mb-0.5 block text-xs font-normal text-slate-500;
+    }
+    .bang-the > * > tr > td > .justify-end {
+      @apply flex-wrap justify-start;
+    }
+
+    /* Chấm buổi: ngày bên trái, hai nút Sáng / Chiều to bên phải, ghi chú và tiền DC ở dưới */
+    .bang-cham > tbody > tr {
+      grid-template-columns: minmax(0, 1fr) 1.25rem 3.5rem 3.5rem;
+      grid-template-areas: 'ten ten sang chieu' 'phu phu sang chieu' 'ghi dc dc xoa';
+      @apply gap-x-2 gap-y-1;
+    }
+    .bang-cham > tbody > tr > td:nth-child(1) {
+      grid-area: ten;
+      @apply self-end font-medium;
+    }
+    .bang-cham > tbody > tr > td:nth-child(2) {
+      grid-area: phu;
+    }
+    .bang-cham > tbody > tr > td:nth-child(3) {
+      grid-area: sang;
+      @apply text-center;
+    }
+    .bang-cham > tbody > tr > td:nth-child(4) {
+      grid-area: chieu;
+      @apply text-center;
+    }
+    .bang-cham > tbody > tr > td:nth-child(5) {
+      grid-area: ghi;
+      @apply self-center;
+    }
+    .bang-cham > tbody > tr > td:nth-child(6) {
+      grid-area: dc;
+      @apply self-center whitespace-nowrap text-right;
+    }
+    .bang-cham > tbody > tr > td:nth-child(7) {
+      grid-area: xoa;
+      @apply self-center text-right;
+    }
   }
 }

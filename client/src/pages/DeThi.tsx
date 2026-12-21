@@ -30,7 +30,7 @@ export function TrangDeThi() {
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+            className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm md:py-2 font-medium ${
               tab === t.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'
             }`}
             onClick={() => doiTab(t.id)}
@@ -64,11 +64,11 @@ function DeDaSinh() {
   if (isLoading) return <DangTai />;
   if (error) return <BaoLoiTai loi={error} />;
   return (
-    <section className="the overflow-hidden">
+    <section className="the overflow-x-auto">
       {!data?.length ? (
         <TrongRong>Chưa sinh đề nào.</TrongRong>
       ) : (
-        <table className="bang">
+        <table className="bang bang-the">
           <thead>
             <tr>
               <th>Thời điểm</th>
@@ -85,16 +85,16 @@ function DeDaSinh() {
                 <td className="whitespace-nowrap tabular-nums">
                   {d.tao_luc.slice(0, 10).split('-').reverse().join('/')} {d.tao_luc.slice(11, 16)}
                 </td>
-                <td>
-                  <div className="font-medium">{d.ten_file}</div>
+                <td className="o-rong">
+                  <div className="break-words font-medium">{d.ten_file}</div>
                   {d.mon_ten && <div className="text-xs text-slate-500">Ngân hàng: {d.mon_ten}</div>}
                 </td>
-                <td>{d.truong_ma ?? '—'}</td>
-                <td className="text-right tabular-nums">
+                <td data-nhan="Trường">{d.truong_ma ?? '—'}</td>
+                <td data-nhan="Số đề × câu" className="text-right tabular-nums">
                   {d.so_de} × {d.so_cau}
                 </td>
-                <td className="text-slate-600">{d.mau_ten ?? <span className="text-slate-400">đã xóa</span>}</td>
-                <td>
+                <td data-nhan="Mẫu" className="o-rong text-slate-600">{d.mau_ten ?? <span className="text-slate-400">đã xóa</span>}</td>
+                <td className="o-rong">
                   <div className="flex justify-end gap-1.5">
                     <a className="btn-phu btn-nho" href={api.deThi.urlTai(d.id)} download>
                       Tải lại

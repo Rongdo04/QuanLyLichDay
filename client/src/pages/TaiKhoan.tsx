@@ -49,8 +49,8 @@ export function TrangTaiKhoan() {
           + Thêm tài khoản
         </button>
       </TieuDeTrang>
-      <div className="the overflow-hidden">
-        <table className="bang">
+      <div className="the overflow-x-auto">
+        <table className="bang bang-the">
           <thead>
             <tr>
               <th>Họ tên</th>
@@ -69,11 +69,11 @@ export function TrangTaiKhoan() {
                   {n.id === toi.id && <span className="ml-2 text-xs font-normal text-slate-500">(bạn)</span>}
                   {n.bi_khoa ? <span className="ml-2 text-xs font-normal">(đã khóa)</span> : null}
                 </td>
-                <td>{n.ten_dang_nhap}</td>
-                <td className="text-slate-500">{n.email}</td>
-                <td>{n.la_quan_tri ? 'Quản trị' : 'Người dùng'}</td>
-                <td className="tabular-nums">{dinhDangNgay(n.tao_luc.slice(0, 10))}</td>
-                <td className="text-right">
+                <td data-nhan="Tên đăng nhập" className="break-words">{n.ten_dang_nhap}</td>
+                <td data-nhan="Email" className="break-words text-slate-500">{n.email}</td>
+                <td data-nhan="Vai trò">{n.la_quan_tri ? 'Quản trị' : 'Người dùng'}</td>
+                <td data-nhan="Tạo ngày" className="tabular-nums">{dinhDangNgay(n.tao_luc.slice(0, 10))}</td>
+                <td className="o-rong text-right">
                   <button className="btn-phu btn-nho" onClick={() => setDatLai(n)}>
                     Đặt lại mật khẩu
                   </button>{' '}

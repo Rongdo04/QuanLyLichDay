@@ -58,7 +58,7 @@ export function TrangTruong() {
         </button>
       </TieuDeTrang>
 
-      <div className="the overflow-hidden">
+      <div className="the overflow-x-auto">
         {isLoading ? (
           <DangTai />
         ) : error ? (
@@ -68,7 +68,7 @@ export function TrangTruong() {
         ) : !ds?.length ? (
           <TrongRong>Chưa có trường nào.</TrongRong>
         ) : (
-          <table className="bang">
+          <table className="bang bang-the">
             <thead>
               <tr>
                 <th className="w-28">Mã</th>
@@ -83,13 +83,13 @@ export function TrangTruong() {
               {ds.map((t) => (
                 <tr key={t.id} className={t.da_an ? 'text-slate-400' : ''}>
                   <td className="font-medium">{t.ma}</td>
-                  <td>
+                  <td className="o-rong">
                     {t.ten}
                     {t.da_an ? <span className="ml-2 text-xs">(đã ẩn)</span> : null}
                   </td>
-                  <td className="text-slate-500">{t.ghi_chu}</td>
-                  <td className="text-right tabular-nums">{t.thue ? `${t.thue}%` : '—'}</td>
-                  <td className="text-right tabular-nums">
+                  <td className="o-rong text-slate-500">{t.ghi_chu}</td>
+                  <td data-nhan="Thuế" className="text-right tabular-nums">{t.thue ? `${t.thue}%` : '—'}</td>
+                  <td data-nhan="Số lớp" className="text-right tabular-nums">
                     {t.so_lop > 0 ? (
                       <Link className="lien-ket" to={`/lop?truong=${t.id}`}>
                         {t.so_lop}
@@ -98,7 +98,7 @@ export function TrangTruong() {
                       0
                     )}
                   </td>
-                  <td>
+                  <td className="o-rong">
                     <div className="flex justify-end gap-1.5">
                       <button
                         className="btn-phu btn-nho"

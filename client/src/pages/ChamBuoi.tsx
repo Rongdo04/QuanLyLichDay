@@ -178,7 +178,7 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                 <ThanhTienDo da={lop.soBuoi} keHoach={lop.so_buoi_ke_hoach} />
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4 text-right">
+            <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 md:gap-4 md:border-0 md:pt-0 md:text-right">
               <SoLieu
                 nhan="Tiền dạy"
                 giaTri={dinhDangTien(lop.tienDay)}
@@ -194,7 +194,7 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
             </div>
           </div>
 
-          <div className="the overflow-hidden">
+          <div className="the overflow-x-auto">
             {lop.buoi.length === 0 ? (
               <TrongRong>
                 Lớp chưa có ngày nào.{' '}
@@ -204,7 +204,7 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                 hoặc thêm từng ngày ở dưới.
               </TrongRong>
             ) : (
-              <table className="bang">
+              <table className="bang bang-the bang-cham">
                 <thead>
                   <tr>
                     <th className="w-36">Ngày</th>
@@ -226,15 +226,15 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                     <td className="px-3 py-2" colSpan={2}>
                       Tổng: {lop.buoi.length} ngày
                     </td>
-                    <td className="px-3 py-2 text-center tabular-nums">{lop.buoi.filter((b) => b.sang).length}</td>
-                    <td className="px-3 py-2 text-center tabular-nums">{lop.buoi.filter((b) => b.chieu).length}</td>
-                    <td className="px-3 py-2 text-slate-600">
+                    <td data-nhan="Buổi sáng" className="px-3 py-2 text-center tabular-nums">{lop.buoi.filter((b) => b.sang).length}</td>
+                    <td data-nhan="Buổi chiều" className="px-3 py-2 text-center tabular-nums">{lop.buoi.filter((b) => b.chieu).length}</td>
+                    <td data-nhan="Tiền dạy" className="o-rong px-3 py-2 text-slate-600">
                       {lop.tinh_theo === 'tiet'
                         ? `${lop.soBuoi} buổi = ${lop.soTiet} tiết × ${dinhDangTien(lop.don_gia)}`
                         : `${lop.soBuoi} buổi × ${dinhDangTien(lop.don_gia)}`}{' '}
                       = {dinhDangTien(lop.tienDay)}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(lop.tienDc)}</td>
+                    <td data-nhan="Tiền DC" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(lop.tienDc)}</td>
                     <td />
                   </tr>
                 </tfoot>
@@ -269,7 +269,7 @@ function SoLieu({ nhan, giaTri, phu, noiBat }: { nhan: string; giaTri: string; p
   return (
     <div>
       <div className="text-xs text-slate-500">{nhan}</div>
-      <div className={`text-lg font-semibold tabular-nums ${noiBat ? 'text-blue-700' : 'text-slate-900'}`}>{giaTri}</div>
+      <div className={`whitespace-nowrap font-semibold tabular-nums sm:text-lg ${noiBat ? 'text-blue-700' : 'text-slate-900'}`}>{giaTri}</div>
       {phu && <div className="text-xs text-slate-500">{phu}</div>}
     </div>
   );
@@ -284,7 +284,7 @@ function OTick({ dau, duKien, nhan, onBam }: { dau: boolean; duKien: boolean; nh
       aria-label={nhan}
       title={dau ? 'Đã dạy (bấm để bỏ)' : duKien ? 'Dự kiến dạy (bấm để đánh dấu đã dạy)' : 'Bấm để đánh dấu đã dạy'}
       onClick={onBam}
-      className={`inline-flex h-7 w-10 items-center justify-center rounded border text-sm font-bold transition-colors ${
+      className={`inline-flex h-11 w-full items-center md:h-7 md:w-10 justify-center rounded border text-sm font-bold transition-colors ${
         dau
           ? 'border-blue-600 bg-blue-600 text-white hover:bg-blue-700'
           : duKien
@@ -307,7 +307,7 @@ function OGhiChu({ giaTri, onLuu }: { giaTri: string | null; onLuu: (v: string |
   };
   return (
     <input
-      className="w-full rounded border border-transparent bg-transparent px-1.5 py-1 text-sm placeholder:text-slate-300 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none"
+      className="w-full rounded border border-transparent bg-transparent px-0 py-1.5 text-base placeholder:text-slate-300 md:px-1.5 md:py-1 md:text-sm hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:outline-none"
       aria-label="Ghi chú"
       value={v}
       placeholder="Ghi chú…"
@@ -364,7 +364,7 @@ function DongBuoi({
           <td className={thuCuaNgay(b.ngay) === 'CN' ? 'text-red-600' : ''}>{thuCuaNgay(b.ngay)}</td>
         </>
       )}
-      <td className="text-center">
+      <td data-nhan="Sáng" className="text-center">
         <OTick
           dau={!!b.sang}
           duKien={coSang(dk)}
@@ -372,7 +372,7 @@ function DongBuoi({
           onBam={() => sua.mutate({ id: b.id, sang: b.sang ? 0 : 1 })}
         />
       </td>
-      <td className="text-center">
+      <td data-nhan="Chiều" className="text-center">
         <OTick
           dau={!!b.chieu}
           duKien={coChieu(dk)}
@@ -386,7 +386,7 @@ function DongBuoi({
       <td className="text-right">
         {tienDcDiaDiem ? (
           <label
-            className="inline-flex cursor-pointer items-center gap-2"
+            className="inline-flex cursor-pointer items-center gap-2 py-2 md:py-0"
             title="Bỏ chọn nếu ngày này không tính tiền di chuyển"
           >
             <span className={`tabular-nums ${dc ? '' : 'text-slate-300'}`}>{dc ? dinhDangTien(dc) : '0 đ'}</span>
@@ -403,7 +403,7 @@ function DongBuoi({
       </td>
       <td className="text-right">
         <button
-          className="text-xs text-slate-400 hover:text-red-600"
+          className="px-2 py-2.5 text-xs text-slate-400 hover:text-red-600 md:p-0"
           title="Xóa ngày này"
           onClick={() => {
             const canhBao = daDay ? ' Ngày này đã chấm buổi dạy.' : '';
@@ -461,7 +461,7 @@ function ChamTheoNgay({ ngay, dsLop, onDoiNgay }: { ngay: string; dsLop: LopThon
         </span>
       </div>
 
-      <div className="the overflow-hidden">
+      <div className="the overflow-x-auto">
         {isLoading ? (
           <DangTai />
         ) : error ? (
@@ -471,7 +471,7 @@ function ChamTheoNgay({ ngay, dsLop, onDoiNgay }: { ngay: string; dsLop: LopThon
         ) : !ds?.length ? (
           <TrongRong>Không có lớp nào có lịch trong ngày này.</TrongRong>
         ) : (
-          <table className="bang">
+          <table className="bang bang-the bang-cham">
             <thead>
               <tr>
                 <th>Lớp</th>
@@ -494,7 +494,7 @@ function ChamTheoNgay({ ngay, dsLop, onDoiNgay }: { ngay: string; dsLop: LopThon
                   {tong.soBuoi} buổi · Tiền dạy {dinhDangTien(tong.tienDay)}
                 </td>
                 <td colSpan={3} />
-                <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tong.tienDc)}</td>
+                <td data-nhan="Tiền DC" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tong.tienDc)}</td>
                 <td />
               </tr>
             </tfoot>
@@ -510,7 +510,7 @@ function ChamTheoNgay({ ngay, dsLop, onDoiNgay }: { ngay: string; dsLop: LopThon
             }}
           >
             <span className="text-sm text-slate-600">Thêm lớp vào ngày này:</span>
-            <select className="o-nhap w-auto py-1" aria-label="Lớp cần thêm" value={lopThem} onChange={(e) => setLopThem(e.target.value)}>
+            <select className="o-nhap py-1 sm:w-auto" aria-label="Lớp cần thêm" value={lopThem} onChange={(e) => setLopThem(e.target.value)}>
               <option value="">— Chọn lớp đang dạy —</option>
               {lopCoTheThem.map((l) => (
                 <option key={l.id} value={l.id}>
