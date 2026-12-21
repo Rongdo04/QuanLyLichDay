@@ -443,7 +443,7 @@ export interface DeThiTomTat {
   so_cau: number;
 }
 
-export type MaNhaCungCap = 'gemini' | 'claude';
+export type MaNhaCungCap = 'gemini' | 'claude' | 'muse';
 
 export interface NhaCungCapAi {
   ma: MaNhaCungCap;
@@ -468,6 +468,12 @@ export interface TrangThaiAi {
 export interface TinNhanTroLy {
   vai: 'nguoi_dung' | 'tro_ly';
   noi_dung: string;
+}
+
+export interface TrangThaiTroLy {
+  co_khoa: boolean;
+  ten: string; // AI trợ lý đang dùng, VD Gemini (Google)
+  bien_moi_truong: string;
 }
 
 export interface KetQuaTroLy {

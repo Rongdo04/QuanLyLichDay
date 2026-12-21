@@ -54,7 +54,7 @@ export function TrangDiaDiem() {
         </button>
       </TieuDeTrang>
 
-      <div className="the overflow-hidden">
+      <div className="the overflow-x-auto">
         {isLoading ? (
           <DangTai />
         ) : error ? (
@@ -64,7 +64,7 @@ export function TrangDiaDiem() {
         ) : !ds?.length ? (
           <TrongRong>Chưa có địa điểm nào.</TrongRong>
         ) : (
-          <table className="bang">
+          <table className="bang bang-the">
             <thead>
               <tr>
                 <th>Tên ngắn</th>
@@ -78,10 +78,10 @@ export function TrangDiaDiem() {
               {ds.map((d) => (
                 <tr key={d.id}>
                   <td className="font-medium">{d.ten_ngan}</td>
-                  <td className="text-slate-600">{d.ten_day_du}</td>
-                  <td className="text-right tabular-nums">{d.tien_dc > 0 ? dinhDangTien(d.tien_dc) : <span className="text-slate-400">0 đ</span>}</td>
-                  <td className="text-right tabular-nums">{d.so_lop}</td>
-                  <td>
+                  <td className="o-rong text-slate-600">{d.ten_day_du}</td>
+                  <td data-nhan="Tiền DC / ngày" className="text-right tabular-nums">{d.tien_dc > 0 ? dinhDangTien(d.tien_dc) : <span className="text-slate-400">0 đ</span>}</td>
+                  <td data-nhan="Số lớp" className="text-right tabular-nums">{d.so_lop}</td>
+                  <td className="o-rong">
                     <div className="flex justify-end gap-1.5">
                       <button
                         className="btn-phu btn-nho"

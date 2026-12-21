@@ -237,7 +237,7 @@ describe('Trợ lý: vòng gọi công cụ', () => {
 
   it('chưa có key: báo hướng dẫn; bị chặn an toàn: báo lỗi; hỏi dồn dập: 429', async () => {
     delete process.env.GEMINI_API_KEY;
-    expect((await api().get('/api/tro-ly').expect(200)).body).toEqual({ co_khoa: false });
+    expect((await api().get('/api/tro-ly').expect(200)).body).toEqual({ co_khoa: false, ten: 'Gemini (Google)', bien_moi_truong: 'GEMINI_API_KEY' });
     expect((await api().post('/api/tro-ly').send({ cau_hoi: 'x' }).expect(400)).body.loi).toContain('GEMINI_API_KEY');
     process.env.GEMINI_API_KEY = 'AQ.k';
     datGoiMoHinhTroLy(async () => phanHoi([], 'SAFETY'));

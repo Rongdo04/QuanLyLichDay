@@ -386,7 +386,7 @@ Yêu cầu của thầy: sinh đề thi tự động theo môn và theo trườn
   - Giữa các đề không dùng chung câu nếu ngân hàng đủ câu.
   - Ưu tiên đúng mức độ, đúng điểm, khác chủ đề và câu ít được dùng.
   - Thiếu câu thì cảnh báo, không âm thầm bỏ qua.
-- **AI** (`services/aiSoanCau.ts`): hỗ trợ hai nhà cung cấp, chọn trong Cài đặt. **Mặc định Gemini `gemini-3.8-flash`** (có gói miễn phí, gọi bằng SDK `@google/genai` với `responseJsonSchema`). Claude là lựa chọn trả phí. Mỗi nhà cung cấp có key riêng, **chỉ đặt trong file `.env`** của máy chủ (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`). Chi tiết phần Claude:
+- **AI** (`services/aiSoanCau.ts`): hỗ trợ ba nhà cung cấp, chọn trong Cài đặt. **Mặc định Gemini `gemini-3.8-flash`** (có gói miễn phí, gọi bằng SDK `@google/genai` với `responseJsonSchema`). Claude là lựa chọn trả phí. Mỗi nhà cung cấp có key riêng, **chỉ đặt trong file `.env`** của máy chủ (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `MUSE_API_KEY`). Muse (`services/muse.ts`, trả phí) gọi Meta Model API kiểu Chat Completions bằng `fetch`, mô hình `muse-spark-1.3` hoặc theo `MUSE_MODEL`. Chi tiết phần Claude:
   - Dùng Claude `claude-opus-5-5` với structured output, effort `medium`, và `fallbacks: "default"` (máy chủ tự chạy lại bằng mô hình dự phòng nếu bộ lọc an toàn từ chối nhầm).
   - Gửi kèm đề cương môn và các câu đã có để tránh trùng.
   - Kết quả chỉ là bản nháp; thầy duyệt rồi mới lưu.
@@ -396,7 +396,7 @@ Yêu cầu của thầy: sinh đề thi tự động theo môn và theo trườn
 
 ## 16. Bổ sung: Trợ lý AI hỏi đáp (30/11/2026)
 
-Khung chat ở góc phải dưới mọi trang, dùng để hỏi về tiền, lịch dạy và cách dùng phần mềm. Dùng Gemini, key lấy từ `GEMINI_API_KEY` trong `.env`.
+Khung chat ở góc phải dưới mọi trang, dùng để hỏi về tiền, lịch dạy và cách dùng phần mềm. Dùng Gemini (`GEMINI_API_KEY` trong `.env`); nếu Cài đặt đang chọn Muse thì dùng Muse (`MUSE_API_KEY`).
 
 - **Không dùng RAG cho số liệu.** Cách làm là function calling trên một *semantic layer* (`services/troLy/soLieu.ts`): khai báo sẵn **chỉ số** (số buổi, số ngày dạy, tiền dạy, tiền DC, thuế, tiền nhận về…), **chiều** (trường, lớp, địa điểm, kỳ học, tháng, tuần, ngày, thứ, trạng thái, đã thanh toán) và **bộ lọc** (khoảng ngày, tên gần đúng không dấu). AI chỉ điền JSON. Server tính bằng đúng các hàm trong `tinhTien.ts`, nên số luôn khớp trang Tổng quan (có test đối chiếu với `thongKe()`). AI không viết SQL.
 - **3 công cụ** (`services/troLy/troLy.ts`):
@@ -406,7 +406,7 @@ Khung chat ở góc phải dưới mọi trang, dùng để hỏi về tiền, l
 - Tiền trả cho AI đã đổi ra **đồng**. Tên lọc sai thì công cụ trả lỗi kèm danh sách lựa chọn để AI tự sửa.
 - **Câu hỏi cách dùng:** tài liệu `server/huong-dan/huong-dan.md` được đưa thẳng vào system prompt (tài liệu nhỏ, không cần vector DB).
 - **API:**
-  - `GET /api/tro-ly` trả `{ co_khoa }`.
+  - `GET /api/tro-ly` trả `{ co_khoa, ten, bien_moi_truong }`.
   - `POST /api/tro-ly` nhận `{ cau_hoi, lich_su }` và trả `{ tra_loi, cong_cu }`.
   - Tối đa 6 lượt gọi công cụ cho mỗi câu hỏi; lượt cuối bắt buộc trả lời.
   - Mỗi tài khoản tối đa 15 câu/phút, vì mọi tài khoản dùng chung key.

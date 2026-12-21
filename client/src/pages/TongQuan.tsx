@@ -55,7 +55,7 @@ export function TrangTongQuan() {
           ))}
         </div>
         {cheDo === 'thang' ? (
-          <div className="flex items-center gap-1">
+          <div className="flex w-full items-center gap-1 sm:w-auto">
             <button
               className="btn-phu"
               aria-label="Tháng trước"
@@ -65,7 +65,7 @@ export function TrangTongQuan() {
             </button>
             <input
               type="month"
-              className="o-nhap w-40"
+              className="o-nhap sm:w-40"
               aria-label="Chọn tháng"
               value={thang}
               onChange={(e) => e.target.value && setThang(e.target.value)}
@@ -79,13 +79,13 @@ export function TrangTongQuan() {
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
-            <input type="date" className="o-nhap w-40" aria-label="Từ ngày" value={tu} onChange={(e) => setTu(e.target.value)} />
-            <span className="text-slate-400">→</span>
-            <input type="date" className="o-nhap w-40" aria-label="Đến ngày" value={den} onChange={(e) => setDen(e.target.value)} />
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+            <input type="date" className="o-nhap sm:w-40" aria-label="Từ ngày" value={tu} onChange={(e) => setTu(e.target.value)} />
+            <span className="hidden text-slate-400 sm:inline">→</span>
+            <input type="date" className="o-nhap sm:w-40" aria-label="Đến ngày" value={den} onChange={(e) => setDen(e.target.value)} />
           </div>
         )}
-        <select className="o-nhap ml-auto w-auto" aria-label="Lọc theo trường" value={truongId} onChange={(e) => setTruongId(e.target.value)}>
+        <select className="o-nhap sm:ml-auto sm:w-auto" aria-label="Lọc theo trường" value={truongId} onChange={(e) => setTruongId(e.target.value)}>
           <option value="">Tất cả trường</option>
           {dsTruong?.map((t) => (
             <option key={t.id} value={t.id}>
@@ -140,7 +140,7 @@ function BangTheoTruong({ tk }: { tk: ThongKe }) {
     setMo(s);
   };
   return (
-    <div className="the overflow-hidden">
+    <div className="the overflow-x-auto">
       <div className="the-dau">
         <h2 className="font-medium">Theo trường</h2>
         {tk.truong.length > 0 && (
@@ -152,7 +152,7 @@ function BangTheoTruong({ tk }: { tk: ThongKe }) {
       {tk.truong.length === 0 ? (
         <TrongRong>Không có buổi dạy nào trong kỳ này.</TrongRong>
       ) : (
-        <table className="bang">
+        <table className="bang bang-the">
           <thead>
             <tr>
               <th>Trường / lớp</th>
@@ -172,12 +172,12 @@ function BangTheoTruong({ tk }: { tk: ThongKe }) {
           <tfoot>
             <tr className="bg-slate-50 font-semibold">
               <td className="px-3 py-2">Tổng cộng</td>
-              <td className="px-3 py-2 text-right tabular-nums">{tk.tong.soBuoi}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tienDay)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tienDc)}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-blue-700">{dinhDangTien(tk.tong.tong)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tongCoThue)}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-emerald-700">{dinhDangTien(tk.daThanhToan.tong)}</td>
+              <td data-nhan="Số buổi" className="px-3 py-2 text-right tabular-nums">{tk.tong.soBuoi}</td>
+              <td data-nhan="Tiền dạy" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tienDay)}</td>
+              <td data-nhan="Tiền DC" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tienDc)}</td>
+              <td data-nhan="Tổng" className="px-3 py-2 text-right tabular-nums text-blue-700">{dinhDangTien(tk.tong.tong)}</td>
+              <td data-nhan="Kể cả thuế" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(tk.tong.tongCoThue)}</td>
+              <td data-nhan="Đã thanh toán" className="px-3 py-2 text-right tabular-nums text-emerald-700">{dinhDangTien(tk.daThanhToan.tong)}</td>
             </tr>
           </tfoot>
         </table>
@@ -199,12 +199,12 @@ function FragmentTruong({ t, mo, onDoi }: { t: TruongTK; mo: boolean; onDoi: () 
             ({t.lop.length} lớp{t.thue ? `, thuế ${t.thue}%` : ''})
           </span>
         </td>
-        <td className="text-right tabular-nums">{t.soBuoi}</td>
-        <td className="text-right tabular-nums">{dinhDangTien(t.tienDay)}</td>
-        <td className="text-right tabular-nums">{dinhDangTien(t.tienDc)}</td>
-        <td className="text-right font-medium tabular-nums">{dinhDangTien(t.tong)}</td>
-        <td className="text-right tabular-nums">{t.tienThue ? dinhDangTien(t.tongCoThue) : '—'}</td>
-        <td className="text-right tabular-nums">
+        <td data-nhan="Số buổi" className="text-right tabular-nums">{t.soBuoi}</td>
+        <td data-nhan="Tiền dạy" className="text-right tabular-nums">{dinhDangTien(t.tienDay)}</td>
+        <td data-nhan="Tiền DC" className="text-right tabular-nums">{dinhDangTien(t.tienDc)}</td>
+        <td data-nhan="Tổng" className="text-right font-medium tabular-nums">{dinhDangTien(t.tong)}</td>
+        <td data-nhan="Kể cả thuế" className="text-right tabular-nums">{t.tienThue ? dinhDangTien(t.tongCoThue) : '—'}</td>
+        <td data-nhan="Đã thanh toán" className="text-right tabular-nums">
           {t.lop.every((l) => l.da_thanh_toan) ? (
             <span className="text-emerald-700">✓ Đủ</span>
           ) : t.daThanhToan.tong ? (
@@ -216,19 +216,19 @@ function FragmentTruong({ t, mo, onDoi }: { t: TruongTK; mo: boolean; onDoi: () 
       </tr>
       {mo &&
         t.lop.map((l) => (
-          <tr key={l.id} className="text-slate-600">
+          <tr key={l.id} className="bg-slate-50/60 text-slate-600 md:bg-transparent">
             <td className="pl-9">
               <Link className="hover:text-blue-700 hover:underline" to={`/cham-buoi?lop=${l.id}`}>
                 {l.ten_sheet}
               </Link>
               <span className="ml-1 text-xs text-slate-400">— {l.hoc_phan}</span>
             </td>
-            <td className="text-right tabular-nums">{l.soBuoi}</td>
-            <td className="text-right tabular-nums">{dinhDangTien(l.tienDay)}</td>
-            <td className="text-right tabular-nums">{dinhDangTien(l.tienDc)}</td>
-            <td className="text-right tabular-nums">{dinhDangTien(l.tong)}</td>
-            <td className="text-right tabular-nums">{l.tienThue ? dinhDangTien(l.tongCoThue) : '—'}</td>
-            <td className="text-right">
+            <td data-nhan="Số buổi" className="text-right tabular-nums">{l.soBuoi}</td>
+            <td data-nhan="Tiền dạy" className="text-right tabular-nums">{dinhDangTien(l.tienDay)}</td>
+            <td data-nhan="Tiền DC" className="text-right tabular-nums">{dinhDangTien(l.tienDc)}</td>
+            <td data-nhan="Tổng" className="text-right tabular-nums">{dinhDangTien(l.tong)}</td>
+            <td data-nhan="Kể cả thuế" className="text-right tabular-nums">{l.tienThue ? dinhDangTien(l.tongCoThue) : '—'}</td>
+            <td data-nhan="Đã thanh toán" className="text-right">
               {l.da_thanh_toan ? <span className="text-emerald-700">✓ Đã TT</span> : <span className="text-slate-400">Chưa</span>}
             </td>
           </tr>

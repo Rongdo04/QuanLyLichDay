@@ -108,7 +108,7 @@ export function TrangCaiDat() {
           {form.ngay_nghi.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-slate-500">Chưa có ngày nghỉ nào.</p>
           ) : (
-            <table className="bang">
+            <table className="bang bang-the">
               <thead>
                 <tr>
                   <th className="w-44">Từ ngày</th>
@@ -120,7 +120,7 @@ export function TrangCaiDat() {
               <tbody>
                 {form.ngay_nghi.map((n, i) => (
                   <tr key={i}>
-                    <td>
+                    <td data-nhan="Từ ngày">
                       <input
                         type="date"
                         className="o-nhap"
@@ -130,7 +130,7 @@ export function TrangCaiDat() {
                         onChange={(e) => doiNgayNghi(i, { tu: e.target.value })}
                       />
                     </td>
-                    <td>
+                    <td data-nhan="Đến ngày" className="o-rong">
                       <input
                         type="date"
                         className="o-nhap"
@@ -140,7 +140,7 @@ export function TrangCaiDat() {
                         onChange={(e) => doiNgayNghi(i, { den: e.target.value || null })}
                       />
                     </td>
-                    <td>
+                    <td data-nhan="Tên" className="o-rong">
                       <input
                         className="o-nhap"
                         aria-label="Tên ngày nghỉ"
@@ -285,7 +285,7 @@ function SaoLuu() {
       {!data?.ban.length ? (
         <p className="px-4 py-6 text-center text-sm text-slate-500">Chưa có bản sao lưu nào.</p>
       ) : (
-        <table className="bang">
+        <table className="bang bang-the">
           <thead>
             <tr>
               <th>Thời điểm</th>
@@ -299,7 +299,7 @@ function SaoLuu() {
                 <td className="tabular-nums">
                   {dinhDangNgay(b.luc.slice(0, 10))} {b.luc.slice(11, 16)}
                 </td>
-                <td className="text-slate-600">{b.ten}</td>
+                <td className="o-rong break-all text-slate-600">{b.ten}</td>
                 <td className="text-right tabular-nums text-slate-600">{dinhDangDungLuong(b.kich_thuoc)}</td>
               </tr>
             ))}
@@ -345,7 +345,7 @@ function ChuyenDuLieu() {
             file trong thư mục backups).
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap gap-2 sm:shrink-0">
           <a className="btn-phu" href={api.saoLuu.urlTaiVe()} download>
             Tải dữ liệu về
           </a>
@@ -365,10 +365,11 @@ function ChuyenDuLieu() {
   );
 }
 
-// AI soạn câu hỏi: chọn Gemini (miễn phí) hoặc Claude. API key đặt trong file .env của máy chủ, giao diện chỉ hiện trạng thái.
+// AI soạn câu hỏi: chọn Gemini (miễn phí), Claude hoặc Muse (chọn Muse thì Trợ lý AI cũng dùng Muse). API key đặt trong file .env của máy chủ, giao diện chỉ hiện trạng thái.
 const HUONG_DAN_KEY: Record<MaNhaCungCap, { url: string; chu: string }> = {
   gemini: { url: 'https://aistudio.google.com/apikey', chu: 'Lấy key miễn phí tại Google AI Studio (aistudio.google.com/apikey), đăng nhập bằng tài khoản Google.' },
   claude: { url: 'https://console.anthropic.com/settings/keys', chu: 'Tạo key tại console.anthropic.com (trả phí theo lượt dùng).' },
+  muse: { url: 'https://dev.meta.ai/', chu: 'Tạo key tại dev.meta.ai → API keys (trả phí theo lượt dùng). Chọn Muse thì Trợ lý AI cũng chạy bằng Muse.' },
 };
 
 function KhoaAi() {
@@ -378,6 +379,7 @@ function KhoaAi() {
     mutationFn: (ma: MaNhaCungCap) => api.ai.chon(ma),
     onSuccess: (d, ma) => {
       qc.setQueryData(khoa.ai, d);
+      void qc.invalidateQueries({ queryKey: khoa.troLy });
       thongBao(`Đã chuyển sang dùng ${d.nha_cung_cap.find((n) => n.ma === ma)?.ten}`);
     },
   });

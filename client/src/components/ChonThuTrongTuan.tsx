@@ -17,7 +17,7 @@ export function ChonThuTrongTuan({
   const coThu = Object.values(thu).some(Boolean);
   return (
     <div>
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
         {CAC_THU.map((t) => {
           const dk = thu[t];
           return (
@@ -35,7 +35,7 @@ export function ChonThuTrongTuan({
                 {TEN_THU[t]}
               </label>
               <select
-                className="mt-1 w-full rounded border border-slate-300 bg-white px-1 py-0.5 text-xs disabled:opacity-40"
+                className="mt-1 w-full rounded border border-slate-300 bg-white px-1 py-1.5 text-xs disabled:opacity-40 sm:py-0.5"
                 aria-label={`Buổi dự kiến ${TEN_THU[t]}`}
                 disabled={!dk}
                 value={dk ?? 'S'}

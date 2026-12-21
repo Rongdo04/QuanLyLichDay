@@ -104,7 +104,7 @@ export function TrinhSinhLich({ lop, onXong }: { lop: LopChiTiet; onXong: () => 
         <fieldset>
           <legend className="nhan">Kết thúc</legend>
           <div className="space-y-1.5">
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex flex-wrap items-center gap-2 text-sm">
               <input type="radio" name="sl-che-do" checked={cheDo === 'soBuoi'} onChange={() => setCheDo('soBuoi')} />
               Đủ
               <input
@@ -123,7 +123,7 @@ export function TrinhSinhLich({ lop, onXong }: { lop: LopChiTiet; onXong: () => 
                 </span>
               ) : null}
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex flex-wrap items-center gap-2 text-sm">
               <input type="radio" name="sl-che-do" checked={cheDo === 'ketThuc'} onChange={() => setCheDo('ketThuc')} />
               Đến ngày
               <input

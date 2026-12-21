@@ -336,7 +336,7 @@ function ChiTietLop({ id }: { id: number | null }) {
             </Link>{' '}
             <span className="text-slate-400">/</span>
           </div>
-          <h1 className="flex items-center gap-2">
+          <h1 className="flex flex-wrap items-center gap-2">
             {laMoi ? 'Thêm lớp mới' : lop!.ten_sheet}
             {!laMoi && <NhanTrangThai trangThai={lop!.trang_thai} />}
           </h1>
@@ -610,7 +610,7 @@ function ChiTietLop({ id }: { id: number | null }) {
               </p>
             )}
           </div>
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
             <Link className="btn-phu" to="/lop">
               {laMoi ? 'Hủy' : 'Quay lại'}
             </Link>

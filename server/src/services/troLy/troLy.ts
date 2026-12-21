@@ -6,10 +6,11 @@ import { GoogleGenAI, FunctionCallingConfigMode, type Content, type GenerateCont
 import { z as z4 } from 'zod/v4';
 import { layCaiDat } from '../../repositories/caiDat.js';
 import { LoiApp } from '../../utils/loi.js';
-import { goiLanLuot, layKhoaApi, loiAi, MO_HINH_GEMINI } from '../aiSoanCau.js';
+import { goiLanLuot, loiAi, MO_HINH_GEMINI, nhaCungCapTroLy } from '../aiSoanCau.js';
+import { goiMuse, type TinMuse } from '../muse.js';
 import { CHI_SO, CHIEU, danhMuc, duKienHoanThanh, LoiTruyVan, TRANG_THAI, truyVanSoLieu, type ChiSo, type Chieu } from './soLieu.js';
 
-// Trợ lý hỏi đáp: Gemini + function calling trên "semantic layer" (soLieu.ts).
+// Trợ lý hỏi đáp: Gemini (hoặc Muse, nếu đang chọn trong Cài đặt) + function calling trên "semantic layer" (soLieu.ts).
 // AI không tự tính tiền: nó chọn công cụ và điền tham số, server tính bằng đúng quy tắc của trang Tổng quan.
 // Câu hỏi cách dùng phần mềm: trả lời từ tài liệu hướng dẫn đặt sẵn trong system prompt.
 
@@ -97,7 +98,13 @@ const KHAI_BAO_CONG_CU = [
   },
 ];
 
-// Gemini đôi khi gửi null cho tham số bỏ trống
+// Cùng các công cụ đó, khai báo theo kiểu của Muse
+const CONG_CU_MUSE = Object.entries(CONG_CU).map(([ten, c]) => ({
+  type: 'function' as const,
+  function: { name: ten, description: c.mo_ta, parameters: jsonSchema(c.schema) },
+}));
+
+// AI đôi khi gửi null cho tham số bỏ trống
 function boNull(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(boNull);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null).map(([k, x]) => [k, boNull(x)]));
@@ -171,9 +178,58 @@ export interface KetQuaTroLy {
 }
 
 export async function hoiTroLy(lichSu: TinNhan[], cauHoi: string): Promise<KetQuaTroLy> {
-  const khoa = layKhoaApi('gemini');
+  const { ma, ten, bien_moi_truong, khoa } = nhaCungCapTroLy();
   if (!khoa)
-    throw new LoiApp(400, 'Trợ lý cần API key của Gemini. Người quản trị máy chủ cần đặt GEMINI_API_KEY trong file .env rồi khởi động lại.');
+    throw new LoiApp(400, `Trợ lý cần API key của ${ten}. Người quản trị máy chủ cần đặt ${bien_moi_truong} trong file .env rồi khởi động lại.`);
+  return ma === 'muse' ? hoiMuse(khoa, lichSu, cauHoi) : hoiGemini(khoa, lichSu, cauHoi);
+}
+
+async function hoiMuse(khoa: string, lichSu: TinNhan[], cauHoi: string): Promise<KetQuaTroLy> {
+  const he = heThong();
+  const tin: TinMuse[] = [
+    ...lichSu.map((t): TinMuse => ({ role: t.vai === 'tro_ly' ? 'assistant' : 'user', content: t.noi_dung })),
+    { role: 'user', content: cauHoi },
+  ];
+  const daGoi: KetQuaTroLy['cong_cu'] = [];
+
+  for (let vong = 0; vong < SO_VONG_TOI_DA; vong++) {
+    // Muse không cho cấm gọi công cụ (tool_choice "none" bị lỗi 400) → lượt cuối dặn trong system prompt
+    const cuoi = vong === SO_VONG_TOI_DA - 1;
+    const dan = cuoi ? '\n\nĐã hết lượt tra cứu: KHÔNG gọi công cụ nữa, trả lời ngay bằng số liệu đã có.' : '';
+    let r;
+    try {
+      r = await goiMuse(khoa, { messages: [{ role: 'system', content: he + dan }, ...tin], tools: CONG_CU_MUSE, reasoning_effort: 'low' }, THOI_GIAN_CHO);
+    } catch (e) {
+      throw loiAi(e, 'muse');
+    }
+    if (r.refusal || r.finish_reason === 'content_filter') throw new LoiApp(422, 'AI từ chối trả lời câu này. Hãy hỏi theo cách khác.');
+
+    const goi = r.tool_calls ?? [];
+    if (!goi.length) {
+      const text = r.content?.trim();
+      if (!text) break;
+      return { tra_loi: text, cong_cu: daGoi };
+    }
+
+    tin.push({ role: 'assistant', content: r.content ?? '', tool_calls: goi });
+    for (const g of goi) {
+      let args: unknown = {};
+      let kq: Record<string, unknown>;
+      try {
+        args = JSON.parse(g.function.arguments || '{}');
+        kq = chayCongCu(g.function.name, args);
+      } catch (e) {
+        if (!(e instanceof SyntaxError)) throw e;
+        kq = { loi: 'Tham số không phải JSON hợp lệ' };
+      }
+      daGoi.push({ ten: g.function.name, tham_so: args, ...(kq.loi ? { loi: String(kq.loi) } : {}) });
+      tin.push({ role: 'tool', tool_call_id: g.id, content: JSON.stringify(kq) });
+    }
+  }
+  throw new LoiApp(502, 'AI không trả lời được câu này. Hãy thử hỏi lại.');
+}
+
+async function hoiGemini(khoa: string, lichSu: TinNhan[], cauHoi: string): Promise<KetQuaTroLy> {
 
   const contents: Content[] = [
     ...lichSu.map((t) => ({ role: t.vai === 'tro_ly' ? 'model' : 'user', parts: [{ text: t.noi_dung }] })),
