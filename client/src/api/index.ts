@@ -27,6 +27,7 @@ import type {
   CaiDat,
   DiaDiem,
   KyHoc,
+  DuKien,
   DuLieuLop,
   KetQuaNhap,
   KetQuaPhanTich,
@@ -146,6 +147,8 @@ export const api = {
       goiApi<LopVuaSua>(`/lop/${id}`, { method: 'PUT', json: d }),
     xoa: (id: number) => goiApi<void>(`/lop/${id}`, { method: 'DELETE' }),
     nhanBan: (id: number, d: Partial<DuLieuLop> = {}) => goiApi<Lop>(`/lop/${id}/nhan-ban`, { json: d }),
+    doiLich: (id: number, d: { tu_ngay: string; thu: Record<string, DuKien>; keo_dai: boolean }) =>
+      goiApi<LopVuaSua>(`/lop/${id}/doi-lich`, { json: d }),
     xemTruocLich: (id: number, ts: ThamSoSinhLich) =>
       goiApi<KetQuaXemTruocLich>(`/lop/${id}/sinh-lich/xem-truoc`, { json: ts }),
     taoLich: (id: number, ngay: Pick<NgaySinh, 'ngay' | 'du_kien'>[]) =>

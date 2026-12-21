@@ -5,7 +5,7 @@ Mỗi tài khoản có dữ liệu riêng hoàn toàn, không ai thấy dữ li�
 
 ## Menu
 
-- **Tổng quan**: số buổi, tiền dạy, tiền di chuyển, tổng tiền trong kỳ; bảng theo trường mở rộng xuống từng lớp; biểu đồ theo tháng.
+- **Tổng quan**: số buổi, tiền dạy, tiền di chuyển, tổng tiền trong kỳ; bảng theo trường mở rộng xuống từng lớp; lịch dạy xem theo tuần hoặc theo tháng, mỗi lớp một màu (tô đậm = đã dạy, viền nét đứt = dự kiến), bấm tên lớp để chỉ làm nổi lớp đó, có báo khi lớp đổi lịch hoặc trùng buổi.
 - **Chấm buổi**: tích ô Sáng / Chiều sau mỗi buổi dạy, lưu ngay. Lớp tự chuyển sang "hoàn thành" khi tích đủ số buổi kế hoạch (bỏ tích thì quay lại "đang dạy").
 - **Lớp học**: danh sách lớp, lọc theo kỳ học; thêm lớp, sinh lịch, xem chi tiết từng lớp. Kỳ học tự đặt tên theo ngày bắt đầu (HK1 từ tháng 8 đến tháng 1, HK2 từ tháng 2 đến tháng 7).
 - **Trường**: danh sách trường, % thuế của từng trường, ẩn trường không còn dạy.
@@ -30,6 +30,7 @@ Mỗi tài khoản có dữ liệu riêng hoàn toàn, không ai thấy dữ li�
 
 - **Thêm lớp mới**: Lớp học → Thêm lớp → điền trường, địa điểm, học phần, số buổi (hoặc số tiết), đơn giá → "Tạo lớp và sinh lịch" → chọn thứ trong tuần và sáng/chiều → xem trước → Xác nhận.
 - **Sinh thêm ngày / thêm ngày lẻ / xóa ngày / bật tắt tiền DC**: mở chi tiết lớp.
+- **Lớp đổi lịch giữa chừng** (VD chiều T2, T4 chuyển sang cả ngày T7): mở lớp hoặc trang Chấm buổi → "Đổi lịch từ ngày…" → chọn ngày bắt đầu lịch mới và các thứ mới → xem trước → Đổi lịch. Các ngày trước mốc và ngày đã chấm giữ nguyên. Đổi nhầm thì vào chi tiết lớp bấm "Bỏ lần đổi này".
 - **Đổi tiền di chuyển của một cơ sở**: Địa điểm → sửa số tiền. Áp dụng cho mọi lớp dạy ở cơ sở đó.
 - **Đổi thuế của trường**: Trường → sửa % thuế.
 - **Nộp bảng giờ giảng**: Xuất / Nhập Excel → chọn trường → Tải file Excel (chọn "Tháng này" nếu nộp theo tháng).

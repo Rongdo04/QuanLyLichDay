@@ -4,11 +4,12 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, khoa } from '../api';
 import type { DuLieuLop, Lop, TinhTheo, TrangThai } from '../api/types';
 import { BaoLoiTai, DangTai, Modal, NhanTrangThai, ThanhTienDo } from '../components/ChungUI';
-import { ChonThuTrongTuan, docLichTuan, lichTuanGui } from '../components/ChonThuTrongTuan';
+import { ChonThuTrongTuan, lichTuanGui } from '../components/ChonThuTrongTuan';
+import { CacGiaiDoan, DoiLichTuNgay, MoTaDoiLich } from '../components/DoiLichTuNgay';
 import { TrinhSinhLich } from '../components/TrinhSinhLich';
 import { dinhDangNgay, dinhDangTien, donViGia, NHAN_TRANG_THAI } from '../lib/format';
 import { useDsDiaDiem, useDsKyHoc, useDsLop, useDsTruong } from '../lib/hooks';
-import { doiLichTheoMau, phanTichLichPhanCong, sinhLichChiTiet, soBuoiTheoDuKien, type LichTheoThu } from '../lib/nghiepVu';
+import { docLichDoi, doiLichTheoMau, lichBanDau, sinhLichChiTiet, soBuoiTheoDuKien, type LichTheoThu } from '../lib/nghiepVu';
 import { thongBao } from '../lib/thongBao';
 
 // Form dùng chuỗi cho mọi ô nhập, đổi sang số / null khi lưu
@@ -103,12 +104,6 @@ function loiTenSheet(ten: string): string | null {
   return null;
 }
 
-// Lịch tuần đã lưu của lớp; lớp cũ chưa có thì đọc từ "Lịch phân công"
-function thuDaLuu(l: Lop): LichTheoThu {
-  const luu = docLichTuan(l.lich_tuan);
-  return Object.keys(luu).length ? luu : phanTichLichPhanCong(l.lich_phan_cong).thu;
-}
-
 export function TrangChiTietLop() {
   const { id } = useParams();
   // key theo id: chuyển từ "lớp mới" sang lớp vừa tạo sẽ dựng lại trang từ đầu
@@ -133,6 +128,7 @@ function ChiTietLop({ id }: { id: number | null }) {
     laMoi ? { ...formRong(params.get('truong') ?? ''), ky_hoc_id: params.get('ky') ?? '' } : null,
   );
   const [moSinhLich, setMoSinhLich] = useState(params.get('sinh-lich') === '1');
+  const [moDoiLich, setMoDoiLich] = useState(false);
   // Các ô người dùng đã sửa mà chưa lưu
   const daSua = useRef(new Set<keyof FormLop>());
   // Lịch dạy hằng tuần (thứ + sáng/chiều); lớp cũ chưa có thì đọc từ "Lịch phân công"
@@ -154,7 +150,7 @@ function ChiTietLop({ id }: { id: number | null }) {
       return moi;
     });
     if (!daSuaThu.current) {
-      setThu(thuDaLuu(lop));
+      setThu(lichBanDau(lop));
     }
   }, [lop]);
 
@@ -237,7 +233,7 @@ function ChiTietLop({ id }: { id: number | null }) {
     !laMoi &&
     !!lop &&
     !!form &&
-    (JSON.stringify(lichTuanGui(thu)) !== JSON.stringify(lichTuanGui(thuDaLuu(lop))) ||
+    (JSON.stringify(lichTuanGui(thu)) !== JSON.stringify(lichTuanGui(lichBanDau(lop))) ||
       form.ngay_bat_dau !== (lop.ngay_bat_dau ?? '') ||
       form.ngay_ket_thuc !== (lop.ngay_ket_thuc ?? '') ||
       form.so_buoi_ke_hoach !== (lop.so_buoi_ke_hoach ? String(lop.so_buoi_ke_hoach) : ''));
@@ -256,7 +252,7 @@ function ChiTietLop({ id }: { id: number | null }) {
             ? 'Ngày kết thúc phải sau ngày bắt đầu.'
             : null;
     if (loi) return { loi, giu: null, keo: null, soBuoi };
-    const ts = { batDau: form.ngay_bat_dau, ketThuc: form.ngay_ket_thuc || null, soBuoi, thu, ngayNghi: caiDat?.ngay_nghi ?? [] };
+    const ts = { batDau: form.ngay_bat_dau, ketThuc: form.ngay_ket_thuc || null, soBuoi, thu, doi: docLichDoi(lop.lich_doi), ngayNghi: caiDat?.ngay_nghi ?? [] };
     // Giữ ngày kết thúc làm buổi cuối; thiếu buổi thì tính thêm phương án kéo dài đến khi đủ
     const giu = doiLichTheoMau(ts, lop.buoi);
     const keo = giu.thieu > 0 && soBuoi ? doiLichTheoMau({ ...ts, keoDai: true }, lop.buoi) : null;
@@ -543,8 +539,9 @@ function ChiTietLop({ id }: { id: number | null }) {
             </O>
           </div>
           <div className="rounded-md border border-slate-200 p-3">
-            <div className="nhan">Lịch dạy hằng tuần (thứ và buổi)</div>
+            <div className="nhan">Lịch dạy hằng tuần (thứ và buổi){lop?.lich_doi && ' — giai đoạn đầu'}</div>
             <ChonThuTrongTuan thu={thu} onDoi={doiThu} goiY="Chưa chọn thứ nào — sẽ phải sinh lịch thủ công sau khi tạo lớp." />
+            {lop && <CacGiaiDoan lop={lop} />}
             {laMoi ? (
               loiLich ? (
                 <p className="mt-1.5 text-sm text-amber-700">{loiLich}</p>
@@ -660,6 +657,9 @@ function ChiTietLop({ id }: { id: number | null }) {
               <button className="btn-phu" onClick={() => setMoSinhLich(true)}>
                 Sinh thêm ngày
               </button>
+              <button className="btn-phu" onClick={() => setMoDoiLich(true)}>
+                Đổi lịch từ ngày…
+              </button>
               <button className="btn-phu" onClick={() => nhanBan.mutate()} disabled={nhanBan.isPending}>
                 Nhân bản lớp (học phần mới)
               </button>
@@ -679,55 +679,13 @@ function ChiTietLop({ id }: { id: number | null }) {
         )}
       </div>
 
+      {!laMoi && lop && <DoiLichTuNgay lop={lop} mo={moDoiLich} onDong={() => setMoDoiLich(false)} />}
       {!laMoi && lop && (
         <Modal mo={moSinhLich} tieuDe={`Sinh lịch — ${lop.ten_sheet}`} onDong={dongSinhLich} rong="max-w-3xl">
           <TrinhSinhLich lop={lop} onXong={dongSinhLich} />
         </Modal>
       )}
     </>
-  );
-}
-
-const TEN_BUOI = { S: 'sáng', C: 'chiều', SC: 'cả ngày' } as const;
-
-function MoTaDoiLich({ kq }: { kq: ReturnType<typeof doiLichTheoMau> }) {
-  const { them, xoa, doiDuKien, giuDaCham, lich } = kq;
-  if (!them.length && !xoa.length && !doiDuKien.length)
-    return <p className="text-sm text-slate-600">Các ngày đã có đã khớp lịch mới, không cần đổi.</p>;
-  const ds = (a: { ngay: string }[]) =>
-    a.length > 6 ? `${a.slice(0, 6).map((n) => dinhDangNgay(n.ngay)).join(', ')}…` : a.map((n) => dinhDangNgay(n.ngay)).join(', ');
-  return (
-    <ul className="space-y-0.5 text-sm">
-      <li className="text-slate-600">
-        Lịch mới: <b>{lich.length} ngày</b>, {kq.tongBuoi} buổi
-        {lich.length > 0 && ` (${dinhDangNgay(lich[0].ngay)} – ${dinhDangNgay(lich.at(-1)!.ngay)})`}. Cập nhật sẽ:
-      </li>
-      {them.length > 0 && (
-        <li className="text-emerald-700">
-          + Thêm {them.length} ngày: {ds(them)}
-        </li>
-      )}
-      {xoa.length > 0 && (
-        <li className="text-red-700">
-          − Bỏ {xoa.length} ngày chưa chấm: {ds(xoa)}
-        </li>
-      )}
-      {doiDuKien.length > 0 && (
-        <li className="text-blue-700">
-          ~ Đổi buổi dự kiến {doiDuKien.length} ngày:{' '}
-          {doiDuKien
-            .slice(0, 6)
-            .map((d) => `${dinhDangNgay(d.ngay)} ${d.cu ? `${TEN_BUOI[d.cu]} → ` : ''}${TEN_BUOI[d.du_kien]}`)
-            .join(', ')}
-          {doiDuKien.length > 6 && '…'}
-        </li>
-      )}
-      {giuDaCham.length > 0 && (
-        <li className="text-amber-700">
-          Giữ {giuDaCham.length} ngày đã chấm không còn đúng lịch: {ds(giuDaCham)} (xóa tay ở trang Chấm buổi nếu cần)
-        </li>
-      )}
-    </ul>
   );
 }
 

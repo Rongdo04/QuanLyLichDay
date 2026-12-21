@@ -76,6 +76,7 @@ export interface Lop {
   tiet_moi_buoi: number;
   lich_phan_cong: string | null;
   lich_tuan: string | null; // JSON {"4":"C","7":"SC"}
+  lich_doi: string | null; // các lần đổi lịch giữa chừng (JSON)
   ngay_bat_dau: string | null;
   ngay_ket_thuc: string | null;
   trang_thai: TrangThai;
@@ -117,6 +118,7 @@ export interface BuoiDayDu extends Buoi {
   truong_ma: string;
   thue_truong: number;
   lich_tuan: string | null;
+  lich_doi: string | null; // các lần đổi lịch giữa chừng (JSON)
   lich_phan_cong: string | null;
   dia_diem_ten: string | null;
   tien_dc_dia_diem: number | null;

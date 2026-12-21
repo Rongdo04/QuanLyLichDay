@@ -3,9 +3,14 @@
 export { tinhLop, tienDcNgay, soBuoiTrongNgay, congKetQua, giaMotBuoi } from '../../../server/src/services/tinhTien';
 export { thuCuaNgay } from '../../../server/src/utils/thu';
 export {
+  docLichDoi,
+  lichBanDau,
+  lichVaoNgay,
   moTaThu,
   phanTichLichPhanCong,
   taoLichPhanCong,
+  type LichCuaLop,
   type LichTheoThu,
 } from '../../../server/src/utils/lichPhanCong';
-export { doiLichTheoMau, sinhLichChiTiet, soBuoiDuKien as soBuoiTheoDuKien } from '../../../server/src/services/sinhLich';
+export { doiLichTheoMau, tinhDoiLichTu, sinhLichChiTiet, soBuoiDuKien as soBuoiTheoDuKien } from '../../../server/src/services/sinhLich';
+export { timDoiLich, type DoiLich } from '../../../server/src/services/doiLichTuan';

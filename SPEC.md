@@ -161,7 +161,7 @@ Bố cục chung: thanh menu bên trái gồm Tổng quan, Chấm buổi, Lớp 
 - Bộ lọc: **tháng** (mặc định tháng hiện tại) hoặc **khoảng ngày**, kèm lọc theo trường.
 - Các ô số liệu: tổng buổi, tiền dạy, tiền DC và tổng tiền trong kỳ.
 - Bảng theo trường, có thể mở rộng xuống từng lớp: số buổi, tiền dạy, tiền DC, tổng.
-- Danh sách **"Lịch tuần này / tuần tới"**: các ngày đã lên lịch kèm lớp, trường, sáng/chiều dự kiến.
+- **Lịch dạy** (`components/LichDay.tsx`): dạng tuần (thời khóa biểu 2 tuần, cột là thứ, hàng Sáng / Chiều) hoặc dạng tháng, chuyển tới lui được. Mỗi lớp một màu; tô đậm = đã dạy, viền nét đứt = dự kiến; bấm tên lớp để làm nổi lớp đó. Báo trùng buổi, ngày chưa chấm, và lớp **đổi lịch** so với 3 tuần dạy gần nhất (`services/doiLichTuan.ts`).
 - Danh sách lớp **sắp hoàn thành** (còn ≤ 3 buổi) và lớp **vượt số buổi kế hoạch** (để cảnh báo).
 
 ### 6.2 Chấm buổi (`/cham-buoi`), trang dùng nhiều nhất
@@ -412,3 +412,12 @@ Khung chat ở góc phải dưới mọi trang, dùng để hỏi về tiền, l
   - Mỗi tài khoản tối đa 15 câu/phút, vì mọi tài khoản dùng chung key.
   - Lịch sử chat do trình duyệt giữ, server không lưu.
 - Công cụ chạy trong không gian dữ liệu của người đang hỏi (`layDb()`), nên không đọc được dữ liệu người khác.
+
+
+## 17. Bổ sung: Đổi lịch từ ngày (21/12/2026)
+
+- `lop.lich_tuan` là lịch ban đầu; `lop.lich_doi` (migration 013) là các lần đổi, VD `[{"tu":"2026-12-28","thu":{"7":"SC"}}]`.
+- `POST /api/lop/:id/doi-lich` nhận `{ tu_ngay, thu, keo_dai }`. Các ngày trước `tu_ngay` và ngày đã chấm giữ nguyên; ngày chưa chấm từ đó trở đi xếp lại. Thiếu buổi so với kế hoạch và `keo_dai` thì xếp tiếp đến khi đủ. Ngày kết thúc của lớp dời theo buổi cuối.
+- Đổi lại từ một ngày sẽ thay các lần đổi từ ngày đó trở đi; đổi về đúng lịch giai đoạn trước nghĩa là bỏ lần đổi.
+- "Lịch phân công" (in trong file Excel) được ghi thêm "Đổi lịch từ dd/mm/yyyy: …".
+- Phép tính dùng chung cho xem trước và lưu: `tinhDoiLichTu` trong `services/sinhLich.ts`.

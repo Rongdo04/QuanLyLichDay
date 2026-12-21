@@ -3,9 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, khoa } from '../api';
 import type { DuKien, KetQuaXemTruocLich, LopChiTiet } from '../api/types';
 import { congNgay, dinhDangNgay, homNay, NHAN_DU_KIEN, soBuoiDuKien, soThu } from '../lib/format';
-import { phanTichLichPhanCong, soBuoiTrongNgay, taoLichPhanCong, type LichTheoThu } from '../lib/nghiepVu';
+import { lichVaoNgay, phanTichLichPhanCong, soBuoiTrongNgay, taoLichPhanCong, type LichTheoThu } from '../lib/nghiepVu';
 import { thongBao } from '../lib/thongBao';
-import { ChonThuTrongTuan, docLichTuan, lichTuanGui } from './ChonThuTrongTuan';
+import { ChonThuTrongTuan, lichTuanGui } from './ChonThuTrongTuan';
 
 
 // Trình sinh lịch: chọn thứ trong tuần + khoảng ngày / số buổi → xem trước → xác nhận
@@ -32,7 +32,7 @@ export function TrinhSinhLich({ lop, onXong }: { lop: LopChiTiet; onXong: () => 
   const [ketThuc, setKetThuc] = useState(
     lop.ngay_ket_thuc && lop.ngay_ket_thuc > batDauMacDinh ? lop.ngay_ket_thuc : congNgay(batDauMacDinh, 34),
   );
-  const lichTuanLuu = useMemo(() => docLichTuan(lop.lich_tuan), [lop.lich_tuan]);
+  const lichTuanLuu = useMemo(() => (lop.lich_tuan || lop.lich_doi ? lichVaoNgay(lop, batDauMacDinh) : {}), [lop, batDauMacDinh]);
   const [thu, setThu] = useState<LichTheoThu>(Object.keys(lichTuanLuu).length ? lichTuanLuu : goiY.thu);
   const [boQuaNgayNghi, setBoQuaNgayNghi] = useState(true);
   const [ketQua, setKetQua] = useState<KetQuaXemTruocLich | null>(null);
