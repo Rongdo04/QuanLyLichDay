@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { layDb } from '../../db/connection.js';
 import type { DuKien } from '../sinhLich.js';
-import { phanTichLichPhanCong } from '../../utils/lichPhanCong.js';
+import { docLichDoi, lichVaoNgay, phanTichLichPhanCong } from '../../utils/lichPhanCong.js';
 import { giaMotBuoi, soBuoiTrongNgay, tienDcNgay, tienThue, tinhLop } from '../tinhTien.js';
 
 // "Semantic layer" cho trợ lý AI: khai báo sẵn các CHỈ SỐ, CHIỀU phân tích và BỘ LỌC.
@@ -66,6 +66,7 @@ interface LopNguon {
   trang_thai: TrangThaiLop;
   da_thanh_toan: number;
   lich_tuan: string | null;
+  lich_doi: string | null;
   lich_phan_cong: string | null;
   ngay_bat_dau: string | null;
   ngay_ket_thuc: string | null;
@@ -84,7 +85,7 @@ function dsLopNguon(): LopNguon[] {
   return layDb()
     .prepare(
       `SELECT l.id, l.ten_sheet, l.ma_lop, l.hoc_phan, l.don_gia, l.tinh_theo, l.tiet_moi_buoi, l.so_buoi_ke_hoach,
-              l.trang_thai, l.da_thanh_toan, l.lich_tuan, l.lich_phan_cong, l.ngay_bat_dau, l.ngay_ket_thuc,
+              l.trang_thai, l.da_thanh_toan, l.lich_tuan, l.lich_doi, l.lich_phan_cong, l.ngay_bat_dau, l.ngay_ket_thuc,
               t.id AS truong_id, t.ma AS truong_ma, t.ten AS truong_ten, t.thue AS thue_truong,
               d.id AS dia_diem_id, d.ten_ngan AS dia_diem_ten, d.tien_dc AS tien_dc_dia_diem,
               k.id AS ky_hoc_id, k.ten AS ky_hoc_ten
@@ -312,14 +313,9 @@ function duKienCuaNgay(b: BuoiNguon, l: LopNguon): DuKien | null {
   if (b.du_kien) return b.du_kien;
   const d = dayjs(b.ngay).day();
   const thu = d === 0 ? 8 : d + 1; // quy ước của app: thứ 2 = 2 … CN = 8
-  if (l.lich_tuan) {
-    try {
-      const v = (JSON.parse(l.lich_tuan) as Record<string, DuKien>)[String(thu)];
-      if (v) return v;
-    } catch {
-      /* lịch tuần hỏng: bỏ qua */
-    }
-  }
+  const lich = lichVaoNgay(l, b.ngay)[thu];
+  // Đang ở giai đoạn đã đổi lịch thì không suy theo "Lịch phân công" (mô tả lịch ban đầu)
+  if (lich || docLichDoi(l.lich_doi).some((d) => d.tu <= b.ngay)) return lich ?? null;
   return phanTichLichPhanCong(l.lich_phan_cong).thu[thu] ?? null;
 }
 

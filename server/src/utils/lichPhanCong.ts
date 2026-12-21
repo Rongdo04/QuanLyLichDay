@@ -6,6 +6,54 @@
 export type DuKienBuoi = 'S' | 'C' | 'SC';
 export type LichTheoThu = Partial<Record<number, DuKienBuoi>>; // 2..7, CN = 8
 
+// Một lần đổi lịch giữa chừng: từ ngày `tu` trở đi dạy theo `thu`
+export interface DoiLichTuan {
+  tu: string; // YYYY-MM-DD
+  thu: LichTheoThu;
+}
+
+const docJson = <T>(json: string | null | undefined, macDinh: T): T => {
+  try {
+    return json ? (JSON.parse(json) as T) : macDinh;
+  } catch {
+    return macDinh;
+  }
+};
+
+export const docLichDoi = (json: string | null | undefined): DoiLichTuan[] =>
+  docJson<DoiLichTuan[]>(json, []).sort((a, b) => a.tu.localeCompare(b.tu));
+
+// Lịch tuần có hiệu lực vào một ngày, trong các giai đoạn đã cho
+export const chonGiaiDoan = (goc: LichTheoThu, doi: DoiLichTuan[] | undefined, ngay: string): LichTheoThu =>
+  doi?.filter((d) => d.tu <= ngay).at(-1)?.thu ?? goc;
+
+export interface LichCuaLop {
+  lich_tuan: string | null;
+  lich_phan_cong: string | null;
+  lich_doi?: string | null;
+}
+
+// Lịch ban đầu của lớp; lớp cũ chưa lưu lịch tuần thì đọc từ "Lịch phân công"
+export function lichBanDau(l: LichCuaLop): LichTheoThu {
+  const luu = docJson<LichTheoThu>(l.lich_tuan, {});
+  return Object.keys(luu).length ? luu : phanTichLichPhanCong(l.lich_phan_cong).thu;
+}
+
+export const lichVaoNgay = (l: LichCuaLop, ngay: string) => chonGiaiDoan(lichBanDau(l), docLichDoi(l.lich_doi), ngay);
+
+export const cungLich = (a: LichTheoThu, b: LichTheoThu) => [2, 3, 4, 5, 6, 7, 8].every((t) => (a[t] ?? null) === (b[t] ?? null));
+
+// Ghi các lần đổi lịch vào cuối chuỗi "Lịch phân công" (thay phần ghi lần trước)
+const RE_DOI_LICH = /[.\s]*đổi lịch từ \d{2}\/\d{2}\/\d{4}: [\s\S]*$/iu;
+export function ghiDoiLich(chuoi: string, doi: DoiLichTuan[]): string {
+  const goc = chuoi.normalize('NFC').replace(RE_DOI_LICH, '');
+  const phan = doi.map((d) => {
+    const moTa = moTaThu(d.thu);
+    return `Đổi lịch từ ${d.tu.split('-').reverse().join('/')}: ${moTa[0].toLowerCase()}${moTa.slice(1)}`;
+  });
+  return [goc, ...phan].filter(Boolean).join('. ');
+}
+
 const TEN_THU_NGAN: Record<number, string> = { 2: 'T2', 3: 'T3', 4: 'T4', 5: 'T5', 6: 'T6', 7: 'T7', 8: 'CN' };
 const NHAN_BUOI: Record<DuKienBuoi, string> = { S: 'sáng', C: 'chiều', SC: 'cả ngày' };
 
@@ -52,7 +100,8 @@ function soThuTuChu(s: string): number | null {
 export function phanTichLichPhanCong(chuoi: string | null | undefined): { thu: LichTheoThu; batDau: string | null } {
   const thu: LichTheoThu = {};
   if (!chuoi) return { thu, batDau: null };
-  const s = chuoi.normalize('NFC');
+  // Phần "Đổi lịch từ …" là lịch của giai đoạn sau, không phải lịch ban đầu
+  const s = chuoi.normalize('NFC').replace(RE_DOI_LICH, '');
   const viTriBatDau = s.search(/bắt đầu/iu);
   const phanLich = viTriBatDau >= 0 ? s.slice(0, viTriBatDau) : s;
   const phanNgay = viTriBatDau >= 0 ? s.slice(viTriBatDau) : '';
