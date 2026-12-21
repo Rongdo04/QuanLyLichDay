@@ -3,9 +3,9 @@ import { layDb } from '../db/connection.js';
 import { buoiCuaLop, taoNhieuBuoi } from '../repositories/buoi.js';
 import { layCaiDat } from '../repositories/caiDat.js';
 import { chiTietLop, dongBoTrangThai, dsLop, layLop, nhanBanLop, suaLop, taoLop, xoaLop } from '../repositories/lop.js';
-import { doiLichTheoMau, sinhLichChiTiet, soBuoiDuKien, type DuKien } from '../services/sinhLich.js';
+import { doiLichTheoMau, sinhLichChiTiet, soBuoiDuKien, tinhDoiLichTu, type DuKien, type KetQuaDoiLich } from '../services/sinhLich.js';
 import { khongTimThay, LoiApp } from '../utils/loi.js';
-import { moTaThu, phanTichLichPhanCong, taoLichPhanCong } from '../utils/lichPhanCong.js';
+import { cungLich, docLichDoi, ghiDoiLich, moTaThu, phanTichLichPhanCong, taoLichPhanCong } from '../utils/lichPhanCong.js';
 import { z, zChuoiTuyChon, zCo, zId, zIdThamSo, zNgay, zQueryId, zTenSheet, zTrangThai } from '../utils/zod.js';
 
 const zDuKien = z.enum(['S', 'C', 'SC']);
@@ -126,8 +126,24 @@ const schemaSuaLop = schemaLop
   .partial()
   .extend({ dong_bo_lich: z.boolean().default(false), keo_dai_lich: z.boolean().default(false) });
 
-const cungThu = (a: Partial<Record<number, DuKien>>, b: Partial<Record<number, DuKien>>) =>
-  [2, 3, 4, 5, 6, 7, 8].every((t) => (a[t] ?? null) === (b[t] ?? null));
+// Ghi các thay đổi của lịch (thêm / xóa / đổi dự kiến) vào database
+function apDungLich(id: number, kq: KetQuaDoiLich) {
+  const db = layDb();
+  const xoaBuoi = db.prepare('DELETE FROM buoi WHERE id = ?');
+  for (const b of kq.xoa) xoaBuoi.run(b.id);
+  const doiDuKien = db.prepare('UPDATE buoi SET du_kien = ? WHERE id = ?');
+  for (const b of kq.doiDuKien) doiDuKien.run(b.du_kien, b.id);
+  taoNhieuBuoi(id, kq.them);
+}
+
+const tomTatDoiLich = (kq: KetQuaDoiLich) => ({
+  them: kq.them.length,
+  xoa: kq.xoa.length,
+  doi_du_kien: kq.doiDuKien.length,
+  giu_da_cham: kq.giuDaCham.length,
+  tong_buoi: kq.tongBuoi,
+  thieu: kq.thieu,
+});
 
 // Sửa lớp; dong_bo_lich = true thì đổi các ngày đã có cho khớp lịch tuần / ngày bắt đầu, kết thúc mới:
 // thêm ngày mới, xóa ngày chưa chấm không còn đúng lịch, giữ nguyên ngày đã chấm, giữ ngày kết thúc làm buổi cuối.
@@ -160,25 +176,21 @@ lopRouter.put('/:id', (req, res) => {
   if (ketThuc && ketThuc < batDau) throw new LoiApp(400, 'Ngày kết thúc phải sau ngày bắt đầu');
 
   const thu = docLichTuan(lichTuan);
+  const doi = docLichDoi(cu.lich_doi);
   const kq = doiLichTheoMau(
-    { batDau, ketThuc, soBuoi, thu, ngayNghi: layCaiDat().ngay_nghi, keoDai: keo_dai_lich },
+    { batDau, ketThuc, soBuoi, thu, doi, ngayNghi: layCaiDat().ngay_nghi, keoDai: keo_dai_lich },
     buoiCuaLop(id),
   );
   // "Lịch phân công" đang mô tả đúng lịch cũ (tự viết) và không bị sửa tay → viết lại theo lịch mới
   const lpcCu = d.lich_phan_cong !== undefined ? d.lich_phan_cong : cu.lich_phan_cong;
   const thuCu = cu.lich_tuan ? docLichTuan(cu.lich_tuan) : phanTichLichPhanCong(cu.lich_phan_cong).thu;
-  const tuViet = !lpcCu || (lpcCu === cu.lich_phan_cong && cungThu(phanTichLichPhanCong(lpcCu).thu, thuCu));
+  const tuViet = !lpcCu || (lpcCu === cu.lich_phan_cong && cungLich(phanTichLichPhanCong(lpcCu).thu, thuCu));
 
-  const db = layDb();
-  const lop = db.transaction(() => {
-    const xoaBuoi = db.prepare('DELETE FROM buoi WHERE id = ?');
-    for (const b of kq.xoa) xoaBuoi.run(b.id);
-    const doiDuKien = db.prepare('UPDATE buoi SET du_kien = ? WHERE id = ?');
-    for (const b of kq.doiDuKien) doiDuKien.run(b.du_kien, b.id);
-    taoNhieuBuoi(id, kq.them);
+  const lop = layDb().transaction(() => {
+    apDungLich(id, kq);
     suaLop(id, {
       ...d,
-      ...(tuViet ? { lich_phan_cong: kq.lich.length ? taoLichPhanCong(thu, kq.lich[0]) : moTaThu(thu) } : {}),
+      ...(tuViet ? { lich_phan_cong: ghiDoiLich(taoLichPhanCong(thu, kq.lich[0]), doi) } : {}),
       ngay_ket_thuc: (keo_dai_lich ? kq.ketThuc : ketThuc) ?? kq.ketThuc,
     });
     if (doiKeHoach) dongBoTrangThai(id);
@@ -186,15 +198,40 @@ lopRouter.put('/:id', (req, res) => {
   })();
   res.json({
     ...lop,
-    doi_lich: {
-      them: kq.them.length,
-      xoa: kq.xoa.length,
-      doi_du_kien: kq.doiDuKien.length,
-      giu_da_cham: kq.giuDaCham.length,
-      tong_buoi: kq.tongBuoi,
-      thieu: kq.thieu,
-    },
+    doi_lich: tomTatDoiLich(kq),
   });
+});
+
+// Đổi lịch từ một ngày: các ngày trước mốc giữ nguyên, ngày chưa chấm từ mốc trở đi xếp lại theo lịch mới.
+// Đổi về đúng lịch của giai đoạn trước = bỏ lần đổi đó.
+const schemaDoiLich = z.object({
+  tu_ngay: zNgay,
+  thu: z.record(zThu, zDuKien),
+  keo_dai: z.boolean().default(true), // giữ ngày kết thúc mà thiếu buổi thì xếp tiếp đến khi đủ
+});
+
+lopRouter.post('/:id/doi-lich', (req, res) => {
+  const { id } = zIdThamSo.parse(req.params);
+  const cu = layLopHoac404(id);
+  const d = schemaDoiLich.parse(req.body);
+  const r = tinhDoiLichTu(cu, buoiCuaLop(id), {
+    tuNgay: d.tu_ngay,
+    thu: d.thu as Partial<Record<number, DuKien>>,
+    keoDai: d.keo_dai,
+    ngayNghi: layCaiDat().ngay_nghi,
+  });
+  if (r.loi !== null) throw new LoiApp(400, r.loi);
+  const { kq, goc, doi } = r;
+  const lop = layDb().transaction(() => {
+    apDungLich(id, kq);
+    return suaLop(id, {
+      lich_tuan: Object.keys(goc).length ? JSON.stringify(goc) : null,
+      lich_doi: doi.length ? JSON.stringify(doi) : null,
+      lich_phan_cong: ghiDoiLich(cu.lich_phan_cong ?? taoLichPhanCong(goc, kq.lich[0]), doi) || null,
+      ngay_ket_thuc: kq.ketThuc ?? cu.ngay_ket_thuc,
+    });
+  })();
+  res.json({ ...lop, doi_lich: tomTatDoiLich(kq) });
 });
 
 lopRouter.delete('/:id', (req, res) => {

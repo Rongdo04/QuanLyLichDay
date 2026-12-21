@@ -1,3 +1,4 @@
+import { docLichDoi } from '../utils/lichPhanCong.js';
 import { layDb } from '../db/connection.js';
 import { LoiApp } from '../utils/loi.js';
 import { tinhLop, type KetQuaLop, type TinhTheo } from '../services/tinhTien.js';
@@ -23,6 +24,7 @@ export interface Lop {
   tiet_moi_buoi: number;
   lich_phan_cong: string | null;
   lich_tuan: string | null; // JSON {"4":"C","7":"SC"}
+  lich_doi: string | null; // các lần đổi lịch: JSON [{"tu":"2026-12-28","thu":{"7":"SC"}}]
   ngay_bat_dau: string | null;
   ngay_ket_thuc: string | null;
   trang_thai: TrangThai;
@@ -43,13 +45,14 @@ export interface LopDayDu extends Lop {
   ky_hoc_ten: string | null;
 }
 
-export type DuLieuLop = Omit<Lop, 'id' | 'tao_luc' | 'thu_tu' | 'lich_tuan' | 'so_tiet' | 'tinh_theo' | 'tiet_moi_buoi' | 'da_thanh_toan' | 'ky_hoc_id'> & {
+export type DuLieuLop = Omit<Lop, 'id' | 'tao_luc' | 'thu_tu' | 'lich_tuan' | 'lich_doi' | 'so_tiet' | 'tinh_theo' | 'tiet_moi_buoi' | 'da_thanh_toan' | 'ky_hoc_id'> & {
   tinh_theo?: TinhTheo;
   ky_hoc_id?: number | null; // bỏ trống khi tạo: tự xếp theo ngày bắt đầu
   da_thanh_toan?: number;
   tiet_moi_buoi?: number;
   thu_tu?: number;
   lich_tuan?: string | null;
+  lich_doi?: string | null;
   so_tiet?: number | null;
 };
 
@@ -203,6 +206,7 @@ export function tenSheetMoi(truongId: number, goc: string): string {
 // Nhân bản: giữ thông tin lớp, không chép các ngày dạy
 export function nhanBanLop(id: number, ghiDe: Partial<DuLieuLop> = {}): LopDayDu {
   const l = layLop(id)!;
+  const doiCuoi = docLichDoi(l.lich_doi).at(-1);
   const truongId = ghiDe.truong_id ?? l.truong_id;
   const tenSheet = ghiDe.ten_sheet ?? tenSheetMoi(truongId, l.ten_sheet);
   return taoLop({
@@ -218,7 +222,7 @@ export function nhanBanLop(id: number, ghiDe: Partial<DuLieuLop> = {}): LopDayDu
     tinh_theo: l.tinh_theo,
     tiet_moi_buoi: l.tiet_moi_buoi,
     lich_phan_cong: null,
-    lich_tuan: l.lich_tuan,
+    lich_tuan: doiCuoi ? JSON.stringify(doiCuoi.thu) : l.lich_tuan, // lớp từng đổi lịch: theo lịch mới nhất
     ngay_bat_dau: null,
     ngay_ket_thuc: null,
     trang_thai: 'dang_day',

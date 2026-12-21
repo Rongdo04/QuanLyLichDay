@@ -1,14 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { Link } from 'react-router-dom';
 import { api, khoa, type LocThongKe } from '../api';
-import type { BuoiDayDu, LopThongKe, ThongKe } from '../api/types';
+import type { LopThongKe, ThongKe } from '../api/types';
 import { BaoLoiTai, DangTai, TheSoLieu, ThanhTienDo, TieuDeTrang, TrongRong } from '../components/ChungUI';
-import { congNgay, cuoiThang, dauThang, dauTuan, dinhDangNgay, dinhDangSo, dinhDangTien, homNay, ngayNgan } from '../lib/format';
+import { LichDay } from '../components/LichDay';
+import { cuoiThang, dauThang, dinhDangNgay, dinhDangSo, dinhDangTien } from '../lib/format';
 import { useDsLop, useDsTruong } from '../lib/hooks';
-import { thuCuaNgay } from '../lib/nghiepVu';
-import { coChieu, coSang, duKienCuaBuoi } from '../lib/duKien';
 import { thongBao } from '../lib/thongBao';
 
 export function TrangTongQuan() {
@@ -123,8 +122,8 @@ export function TrangTongQuan() {
         </>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <LichTuan />
+      <div className="mt-4 space-y-4">
+        <LichDay />
         <CanhBao />
       </div>
     </>
@@ -237,91 +236,6 @@ function FragmentTruong({ t, mo, onDoi }: { t: TruongTK; mo: boolean; onDoi: () 
   );
 }
 
-// Lịch 2 tuần: tuần này và tuần tới
-function LichTuan() {
-  const hn = homNay();
-  const dau = dauTuan(hn);
-  const loc = { tu: dau, den: congNgay(dau, 13) };
-  const { data: ds, isLoading } = useQuery({ queryKey: khoa.buoi(loc), queryFn: () => api.buoi.ds(loc) });
-
-  const theoNgay = useMemo(() => {
-    const m = new Map<string, BuoiDayDu[]>();
-    for (const b of ds ?? []) {
-      if (!m.has(b.ngay)) m.set(b.ngay, []);
-      m.get(b.ngay)!.push(b);
-    }
-    return m;
-  }, [ds]);
-
-  const tuan = (batDau: string, tieuDe: string) => {
-    const ngay = Array.from({ length: 7 }, (_, i) => congNgay(batDau, i)).filter((n) => theoNgay.has(n));
-    return (
-      <div>
-        <div className="mb-2 text-sm font-medium text-slate-700">
-          {tieuDe} <span className="font-normal text-slate-400">({ngayNgan(batDau)} – {ngayNgan(congNgay(batDau, 6))})</span>
-        </div>
-        {ngay.length === 0 ? (
-          <p className="text-sm text-slate-400">Không có lịch.</p>
-        ) : (
-          <ul className="space-y-2">
-            {ngay.map((n) => (
-              <li key={n} className={`rounded-md border px-3 py-2 ${n === hn ? 'border-blue-300 bg-blue-50/60' : 'border-slate-200'}`}>
-                <Link to={`/cham-buoi?ngay=${n}`} className="text-sm font-medium hover:text-blue-700">
-                  {thuCuaNgay(n)}, {dinhDangNgay(n)}
-                  {n === hn && <span className="ml-1.5 rounded bg-blue-600 px-1 py-0.5 text-[10px] text-white">Hôm nay</span>}
-                </Link>
-                <ul className="mt-1 space-y-0.5">
-                  {theoNgay.get(n)!.map((b) => (
-                    <li key={b.id} className="flex items-center gap-2 text-sm">
-                      <Buoi2 b={b} />
-                      <span className="truncate">
-                        {b.ten_sheet} <span className="text-slate-400">· {b.truong_ma}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    );
-  };
-
-  return (
-    <section className="the">
-      <div className="the-dau">
-        <h2 className="font-medium">Lịch tuần này / tuần tới</h2>
-        <span className="flex items-center gap-2 text-xs text-slate-500">
-          <span className="inline-block h-3 w-3 rounded-sm bg-blue-600" /> đã dạy
-          <span className="inline-block h-3 w-3 rounded-sm border border-dashed border-blue-500 bg-blue-50" /> dự kiến
-        </span>
-      </div>
-      {isLoading ? <DangTai /> : <div className="grid gap-4 p-4 md:grid-cols-2">{[tuan(dau, 'Tuần này'), tuan(congNgay(dau, 7), 'Tuần tới')]}</div>}
-    </section>
-  );
-}
-
-// Hai ô S / C nhỏ: tô đậm = đã dạy, viền nét đứt = dự kiến
-function Buoi2({ b }: { b: BuoiDayDu }) {
-  const o = (chu: string, daDay: boolean, duKien: boolean) => (
-    <span
-      className={`inline-flex h-5 w-5 items-center justify-center rounded-sm text-[10px] font-semibold ${
-        daDay ? 'bg-blue-600 text-white' : duKien ? 'border border-dashed border-blue-500 bg-blue-50 text-blue-600' : 'border border-slate-200 text-slate-300'
-      }`}
-    >
-      {chu}
-    </span>
-  );
-  const dk = duKienCuaBuoi(b, b);
-  return (
-    <span className="flex shrink-0 gap-0.5" aria-hidden>
-      {o('S', !!b.sang, coSang(dk))}
-      {o('C', !!b.chieu, coChieu(dk))}
-    </span>
-  );
-}
-
 function CanhBao() {
   const qc = useQueryClient();
   const { data: dsLop } = useDsLop();
@@ -342,7 +256,7 @@ function CanhBao() {
       <div className="the-dau">
         <h2 className="font-medium">Cần chú ý</h2>
       </div>
-      <div className="space-y-4 p-4">
+      <div className="grid gap-4 p-4 md:grid-cols-2 md:gap-8">
         <div>
           <div className="mb-1.5 text-sm font-medium text-slate-700">Lớp sắp hoàn thành (còn ≤ 3 buổi)</div>
           {sapXong.length === 0 ? (

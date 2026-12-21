@@ -4,10 +4,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, khoa } from '../api';
 import type { Buoi, BuoiDayDu, LopThongKe } from '../api/types';
 import { BaoLoiTai, DangTai, Modal, ThanhTienDo, TieuDeTrang, TrongRong } from '../components/ChungUI';
+import { DoiLichTuNgay } from '../components/DoiLichTuNgay';
 import { TrinhSinhLich } from '../components/TrinhSinhLich';
 import { congNgay, dinhDangNgay, dinhDangTien, donViGia, homNay, NHAN_DU_KIEN } from '../lib/format';
 import { useDsLop, useSuaBuoi, useThemBuoi, useXoaBuoi } from '../lib/hooks';
-import { giaMotBuoi, soBuoiTrongNgay, thuCuaNgay, tienDcNgay } from '../lib/nghiepVu';
+import { giaMotBuoi, soBuoiTrongNgay, thuCuaNgay, tienDcNgay, type LichCuaLop } from '../lib/nghiepVu';
 import { coChieu, coSang, duKienCuaBuoi } from '../lib/duKien';
 import { thongBao } from '../lib/thongBao';
 
@@ -132,6 +133,7 @@ function ChonLop({ dsLop, giaTri, onChon }: { dsLop: LopThongKe[]; giaTri: numbe
 function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopThongKe[]; onChonLop: (id: number) => void }) {
   const { data: lop, isLoading, error } = useQuery({ queryKey: khoa.lop(lopId), queryFn: () => api.lop.ct(lopId) });
   const [moSinhLich, setMoSinhLich] = useState(false);
+  const [moDoiLich, setMoDoiLich] = useState(false);
   const them = useThemBuoi();
   const [ngayMoi, setNgayMoi] = useState(homNay());
   const hn = homNay();
@@ -151,6 +153,9 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
         </Link>
         <button className="btn-phu" onClick={() => setMoSinhLich(true)} disabled={!lop}>
           Sinh thêm ngày
+        </button>
+        <button className="btn-phu" onClick={() => setMoDoiLich(true)} disabled={!lop}>
+          Đổi lịch từ ngày…
         </button>
       </div>
 
@@ -259,6 +264,7 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
           <Modal mo={moSinhLich} tieuDe={`Sinh lịch — ${lop.ten_sheet}`} onDong={() => setMoSinhLich(false)} rong="max-w-3xl">
             <TrinhSinhLich lop={lop} onXong={() => setMoSinhLich(false)} />
           </Modal>
+          <DoiLichTuNgay lop={lop} mo={moDoiLich} onDong={() => setMoDoiLich(false)} />
         </>
       )}
     </div>
@@ -333,7 +339,7 @@ function DongBuoi({
   tienDcDiaDiem: number | null;
   homNay: string;
   lop?: BuoiDayDu;
-  lichLop?: { lich_tuan: string | null; lich_phan_cong: string | null };
+  lichLop?: LichCuaLop;
 }) {
   const sua = useSuaBuoi();
   const xoa = useXoaBuoi();
