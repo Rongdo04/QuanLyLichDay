@@ -211,6 +211,7 @@ export interface LopTrongThongKe extends SoLieuLop {
 export interface ThongKe {
   tu: string | null;
   den: string | null;
+  kyHocId: number | null;
   tong: TongTien;
   daThanhToan: TongTien; // phần của các lớp trường đã thanh toán
   truong: (TongTien & { id: number; ma: string; ten: string; thue: number; daThanhToan: TongTien; lop: LopTrongThongKe[] })[];

@@ -36,6 +36,7 @@ export interface LocBuoi {
   den?: string;
   truongId?: number;
   lopId?: number;
+  kyHocId?: number;
 }
 
 export function dsBuoi(loc: LocBuoi = {}): BuoiDayDu[] {
@@ -45,6 +46,7 @@ export function dsBuoi(loc: LocBuoi = {}): BuoiDayDu[] {
   if (loc.den) (dk.push('b.ngay <= @den'), (ts.den = loc.den));
   if (loc.truongId) (dk.push('l.truong_id = @truongId'), (ts.truongId = loc.truongId));
   if (loc.lopId) (dk.push('b.lop_id = @lopId'), (ts.lopId = loc.lopId));
+  if (loc.kyHocId) (dk.push('l.ky_hoc_id = @kyHocId'), (ts.kyHocId = loc.kyHocId));
   return layDb()
     .prepare(
       `SELECT b.*, l.ten_sheet, l.hoc_phan, l.don_gia, l.tinh_theo, l.tiet_moi_buoi, l.truong_id, l.lich_tuan, l.lich_doi, l.lich_phan_cong, t.ma AS truong_ma, t.thue AS thue_truong,

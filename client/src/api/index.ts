@@ -62,6 +62,7 @@ export interface LocThongKe {
   tu?: string;
   den?: string;
   truongId?: number;
+  kyHocId?: number;
 }
 
 // Khóa cache của TanStack Query
