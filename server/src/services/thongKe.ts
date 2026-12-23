@@ -8,6 +8,7 @@ export interface LocThongKe {
   tu?: string;
   den?: string;
   truongId?: number;
+  kyHocId?: number; // chỉ các lớp thuộc kỳ học này
 }
 
 // Tổng hợp theo trường → lớp trong một khoảng ngày (chỉ các lớp có ngày trong kỳ)
@@ -47,6 +48,7 @@ export function thongKe(loc: LocThongKe) {
   return {
     tu: loc.tu ?? null,
     den: loc.den ?? null,
+    kyHocId: loc.kyHocId ?? null,
     tong: congKetQua(truong),
     daThanhToan: congKetQua(truong.map((t) => t.daThanhToan)),
     truong,

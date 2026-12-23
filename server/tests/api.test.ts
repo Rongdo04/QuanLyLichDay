@@ -496,6 +496,20 @@ describe('API kỳ học', () => {
     expect((await api().get(`/api/lop/${tuXep.id}`)).body.ky_hoc_id).toBeNull();
   });
 
+  it('doanh thu theo kỳ: chỉ tính các lớp thuộc kỳ', async () => {
+    const hk1 = (await api().post('/api/ky-hoc').send({ ngay_bat_dau: '2026-08-01', ngay_ket_thuc: '2027-01-31' })).body;
+    const trong = (await api().post('/api/lop').send({ ...lopMau, ky_hoc_id: hk1.id }).expect(201)).body;
+    const ngoai = (await api().post('/api/lop').send({ ...lopMau, ten_sheet: 'Ngoai_ky', ky_hoc_id: null }).expect(201)).body;
+    await api().post('/api/buoi').send({ lop_id: trong.id, ngay: '2026-10-05', sang: 1 }).expect(201);
+    await api().post('/api/buoi').send({ lop_id: ngoai.id, ngay: '2026-10-06', sang: 1 }).expect(201);
+
+    const { body } = await api().get(`/api/thong-ke?kyHocId=${hk1.id}`).expect(200);
+    expect(body.kyHocId).toBe(hk1.id);
+    expect(body.tong.soBuoi).toBe(1);
+    expect(body.truong.flatMap((t: { lop: { id: number }[] }) => t.lop.map((l) => l.id))).toEqual([trong.id]);
+    expect((await api().get('/api/thong-ke').expect(200)).body.tong.soBuoi).toBe(2);
+  });
+
   it('thêm các lớp đã tạo vào kỳ (cả lớp đang ở kỳ khác)', async () => {
     const hk1 = (await api().post('/api/ky-hoc').send({ ngay_bat_dau: '2026-08-01' })).body;
     const hk2 = (await api().post('/api/ky-hoc').send({ ngay_bat_dau: '2027-02-01' })).body;

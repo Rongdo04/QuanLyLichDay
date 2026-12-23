@@ -7,19 +7,30 @@ import type { LopThongKe, ThongKe } from '../api/types';
 import { BaoLoiTai, DangTai, TheSoLieu, ThanhTienDo, TieuDeTrang, TrongRong } from '../components/ChungUI';
 import { LichDay } from '../components/LichDay';
 import { cuoiThang, dauThang, dinhDangNgay, dinhDangSo, dinhDangTien } from '../lib/format';
-import { useDsLop, useDsTruong } from '../lib/hooks';
+import { useDsKyHoc, useDsLop, useDsTruong } from '../lib/hooks';
 import { thongBao } from '../lib/thongBao';
 
 export function TrangTongQuan() {
-  const [cheDo, setCheDo] = useState<'thang' | 'khoang'>('thang');
+  const [cheDo, setCheDo] = useState<'thang' | 'ky' | 'khoang'>('thang');
   const [thang, setThang] = useState(dayjs().format('YYYY-MM'));
   const [tu, setTu] = useState('');
   const [den, setDen] = useState('');
   const [truongId, setTruongId] = useState('');
+  const [kyChon, setKyChon] = useState('');
   const { data: dsTruong } = useDsTruong();
+  const { data: dsKy } = useDsKyHoc();
+  // Mặc định: kỳ đang diễn ra hôm nay, không có thì kỳ mới nhất
+  const homNay = dayjs().format('YYYY-MM-DD');
+  const kyMacDinh =
+    dsKy?.find((k) => k.ngay_bat_dau && k.ngay_bat_dau <= homNay && (!k.ngay_ket_thuc || k.ngay_ket_thuc >= homNay)) ?? dsKy?.[0];
+  const ky = dsKy?.find((k) => String(k.id) === kyChon) ?? kyMacDinh;
 
   const loc: LocThongKe = {
-    ...(cheDo === 'thang' ? { tu: dauThang(thang), den: cuoiThang(thang) } : { tu: tu || undefined, den: den || undefined }),
+    ...(cheDo === 'thang'
+      ? { tu: dauThang(thang), den: cuoiThang(thang) }
+      : cheDo === 'ky'
+        ? { kyHocId: ky?.id }
+        : { tu: tu || undefined, den: den || undefined }),
     ...(truongId ? { truongId: Number(truongId) } : {}),
   };
   const khoangSai = cheDo === 'khoang' && !!tu && !!den && tu > den;
@@ -27,13 +38,17 @@ export function TrangTongQuan() {
     queryKey: khoa.thongKe(loc),
     queryFn: () => api.thongKe.ky(loc),
     placeholderData: keepPreviousData,
-    enabled: !khoangSai,
+    enabled: !khoangSai && (cheDo !== 'ky' || !!ky),
   });
   const soLop = tk?.truong.reduce((s, t) => s + t.lop.length, 0) ?? 0;
   const tenKy =
     cheDo === 'thang'
       ? `Tháng ${dayjs(`${thang}-01`).format('MM/YYYY')}`
-      : tu || den
+      : cheDo === 'ky'
+        ? ky
+          ? `Kỳ ${ky.ten}${ky.ngay_bat_dau ? ` (${dinhDangNgay(ky.ngay_bat_dau)} – ${ky.ngay_ket_thuc ? dinhDangNgay(ky.ngay_ket_thuc) : '…'})` : ''}`
+          : 'Theo kỳ học'
+        : tu || den
         ? `${tu ? dinhDangNgay(tu) : '…'} – ${den ? dinhDangNgay(den) : '…'}`
         : 'Toàn bộ thời gian';
 
@@ -43,13 +58,13 @@ export function TrangTongQuan() {
 
       <div className="the mb-4 flex flex-wrap items-center gap-2 p-3">
         <div className="inline-flex rounded-md border border-slate-300 bg-white p-0.5">
-          {(['thang', 'khoang'] as const).map((c) => (
+          {(['thang', 'ky', 'khoang'] as const).map((c) => (
             <button
               key={c}
               className={`rounded px-3 py-1 text-sm ${cheDo === c ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
               onClick={() => setCheDo(c)}
             >
-              {c === 'thang' ? 'Theo tháng' : 'Khoảng ngày'}
+              {c === 'thang' ? 'Theo tháng' : c === 'ky' ? 'Theo kỳ' : 'Khoảng ngày'}
             </button>
           ))}
         </div>
@@ -77,6 +92,21 @@ export function TrangTongQuan() {
               ›
             </button>
           </div>
+        ) : cheDo === 'ky' ? (
+          <select
+            className="o-nhap sm:w-56"
+            aria-label="Chọn kỳ học"
+            value={ky ? String(ky.id) : ''}
+            onChange={(e) => setKyChon(e.target.value)}
+            disabled={!dsKy?.length}
+          >
+            {!dsKy?.length && <option value="">Chưa có kỳ học</option>}
+            {dsKy?.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.ten} ({k.so_lop} lớp)
+              </option>
+            ))}
+          </select>
         ) : (
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
             <input type="date" className="o-nhap sm:w-40" aria-label="Từ ngày" value={tu} onChange={(e) => setTu(e.target.value)} />
@@ -96,7 +126,17 @@ export function TrangTongQuan() {
 
       {khoangSai ? (
         <BaoLoiTai loi={new Error('"Từ ngày" phải trước "Đến ngày"')} />
-      ) : isLoading ? (
+      ) : cheDo === 'ky' && dsKy && !ky ? (
+        <div className="the">
+          <TrongRong>
+            Chưa có kỳ học nào. Tạo kỳ và xếp lớp vào kỳ ở trang{' '}
+            <Link className="lien-ket" to="/ky-hoc">
+              Kỳ học
+            </Link>
+            .
+          </TrongRong>
+        </div>
+      ) : isLoading || (cheDo === 'ky' && !ky) ? (
         <DangTai />
       ) : error || !tk ? (
         <BaoLoiTai loi={error} />
