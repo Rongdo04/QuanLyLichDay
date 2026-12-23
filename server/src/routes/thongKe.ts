@@ -4,7 +4,7 @@ import { thongKe, thongKeThang } from '../services/thongKe.js';
 import { z, zQueryId, zQueryNgay } from '../utils/zod.js';
 
 const schemaLoc = z
-  .object({ tu: zQueryNgay, den: zQueryNgay, truongId: zQueryId })
+  .object({ tu: zQueryNgay, den: zQueryNgay, truongId: zQueryId, kyHocId: zQueryId })
   .refine((d) => !d.tu || !d.den || d.tu <= d.den, '"Từ ngày" phải trước "Đến ngày"');
 
 const schemaThang = z.object({
