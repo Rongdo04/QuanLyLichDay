@@ -20,6 +20,7 @@ Mỗi tài khoản có dữ liệu riêng hoàn toàn, không ai thấy dữ li�
 - **Tiền dạy** = số buổi đã dạy × giá một buổi. Mỗi ô Sáng hoặc Chiều được tích là một buổi.
   - Lớp tính theo buổi: giá một buổi = đơn giá của lớp.
   - Lớp tính theo tiết: giá một buổi = số tiết một buổi (thường 5) × đơn giá một tiết.
+  - Lớp có **hệ số** (ô Hệ số ở trang lớp, mặc định 1): giá trên nhân thêm hệ số. VD lớp đông > 60 sinh viên ở EPU hệ số 1,3: đơn giá 80 nghìn/tiết → 104 nghìn/tiết. Hệ số không nhân vào tiền di chuyển.
 - **Tiền di chuyển (DC)** tính theo **ngày**, không theo buổi: mỗi ngày có ít nhất một buổi đã dạy được cộng tiền DC của địa điểm của lớp. Ngày dạy cả sáng và chiều chỉ tính một lần. Có thể tắt tiền DC cho từng ngày. Ngày chưa dạy không tính.
 - **Tiền nhận về** = tiền dạy + tiền DC.
 - **Thuế** = % thuế của trường × tiền dạy (mặc định 10%, có trường 0%), làm tròn đến nghìn đồng, **không** tính trên tiền DC. **Tổng kể cả thuế** = tiền nhận về + thuế.

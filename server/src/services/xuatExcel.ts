@@ -10,6 +10,10 @@ import { soBuoiTrongNgay, tienDcNgay, tinhLop } from './tinhTien.js';
 
 // Xuất Excel theo đúng mẫu cũ (SPEC mục 8). Tiền giữ đơn vị nghìn đồng.
 
+// Định dạng số tiền (nghìn đồng): số nguyên không hiện phần lẻ, số lẻ (VD 1.912,5) hiện tới 3 chữ số
+export const dinhDangTien = (v: number | null | undefined) =>
+  v != null && Math.abs(v - Math.round(v)) > 1e-9 ? '#,##0.0##' : '#,##0';
+
 export const FONT: Partial<ExcelJS.Font> = { name: 'Times New Roman', size: 13 };
 export const FONT_DAM: Partial<ExcelJS.Font> = { ...FONT, bold: true };
 const VIEN_MANH: Partial<ExcelJS.Border> = { style: 'thin' };
@@ -127,19 +131,19 @@ export function themSheetLop(wb: ExcelJS.Workbook, lop: LopDayDu, buoi: Buoi[], 
     ws,
     `G${DONG_DAU}`,
     {
-      formula: `COUNTA(C${DONG_DAU}:D${last})*${lop.tinh_theo === 'tiet' ? `${lop.tiet_moi_buoi}*` : ''}${lop.don_gia}`,
+      formula: `COUNTA(C${DONG_DAU}:D${last})*${lop.tinh_theo === 'tiet' ? `${lop.tiet_moi_buoi}*` : ''}${lop.don_gia}${lop.he_so && lop.he_so !== 1 ? `*${lop.he_so}` : ''}`,
       result: kq.tienDay,
     },
     GIUA,
   );
-  oTienDay.numFmt = '#,##0';
+  oTienDay.numFmt = dinhDangTien(kq.tienDay);
   const oTong = ghiO(
     ws,
     `H${DONG_DAU}`,
     { formula: `SUM(F${DONG_DAU}:F${last},G${DONG_DAU})`, result: kq.tong },
     TRAI,
   );
-  oTong.numFmt = '#,##0';
+  oTong.numFmt = dinhDangTien(kq.tong);
 
   // Trường có thuế: giữ số nhận về ở trên, thêm dòng thuế (trên tiền dạy) và tổng kể cả thuế
   if (lop.thue_truong > 0) {
@@ -154,7 +158,7 @@ export function themSheetLop(wb: ExcelJS.Workbook, lop: LopDayDu, buoi: Buoi[], 
     oThue.numFmt = '#,##0';
     ghiO(ws, `G${r + 1}`, 'Kể cả thuế', TRAI, FONT_DAM);
     const oCoThue = ghiO(ws, `H${r + 1}`, { formula: `H${DONG_DAU}+H${r}`, result: kq.tongCoThue }, TRAI, FONT_DAM);
-    oCoThue.numFmt = '#,##0';
+    oCoThue.numFmt = dinhDangTien(kq.tongCoThue);
   }
 
   // Viền mảnh vùng A1:F{last}

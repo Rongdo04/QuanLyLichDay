@@ -12,6 +12,7 @@ export type TinhTheo = 'buoi' | 'tiet';
 // Cách tính tiền của một lớp: theo buổi thì don_gia là giá một buổi, theo tiết thì là giá một tiết
 export interface GiaLop {
   don_gia: number;
+  he_so?: number | null; // nhân vào đơn giá, mặc định 1
   tinh_theo?: TinhTheo | string | null;
   tiet_moi_buoi?: number | null;
 }
@@ -45,9 +46,10 @@ export function tienDcNgay(b: BuoiTinh, tienDcDiaDiem: number | null | undefined
   return soBuoiTrongNgay(b) > 0 ? tienDcDiaDiem : 0;
 }
 
-// Tiền dạy của một buổi (một ô sáng hoặc chiều)
+// Tiền dạy của một buổi (một ô sáng hoặc chiều): đơn giá × hệ số (theo tiết: × số tiết), làm tròn đến đồng
 export function giaMotBuoi(lop: GiaLop): number {
-  return lop.tinh_theo === 'tiet' ? lop.don_gia * (lop.tiet_moi_buoi || 5) : lop.don_gia;
+  const gia = lop.don_gia * (lop.he_so ?? 1) * (lop.tinh_theo === 'tiet' ? lop.tiet_moi_buoi || 5 : 1);
+  return Math.round(gia * 1000) / 1000;
 }
 
 export function tinhLop(

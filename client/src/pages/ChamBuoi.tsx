@@ -6,7 +6,7 @@ import type { Buoi, BuoiDayDu, LopThongKe } from '../api/types';
 import { BaoLoiTai, DangTai, Modal, ThanhTienDo, TieuDeTrang, TrongRong } from '../components/ChungUI';
 import { DoiLichTuNgay } from '../components/DoiLichTuNgay';
 import { TrinhSinhLich } from '../components/TrinhSinhLich';
-import { congNgay, dinhDangNgay, dinhDangTien, donViGia, homNay, NHAN_DU_KIEN } from '../lib/format';
+import { chuHeSo, congNgay, dinhDangNgay, dinhDangTien, donViGia, homNay, NHAN_DU_KIEN } from '../lib/format';
 import { useDsLop, useSuaBuoi, useThemBuoi, useXoaBuoi } from '../lib/hooks';
 import { giaMotBuoi, soBuoiTrongNgay, thuCuaNgay, tienDcNgay, type LichCuaLop } from '../lib/nghiepVu';
 import { coChieu, coSang, duKienCuaBuoi } from '../lib/duKien';
@@ -172,9 +172,10 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                 {lop.hoc_phan}
                 {lop.ma_lop && ` · Lớp ${lop.ma_lop}`}
                 {lop.lop_van_hoa && ` (văn hóa ${lop.lop_van_hoa})`}
+                {lop.si_so && ` · ${lop.si_so} SV`}
               </div>
               <div className="mt-1 text-sm text-slate-500">
-                {lop.truong_ten} · Đơn giá {dinhDangTien(lop.don_gia)}/{donViGia(lop)}
+                {lop.truong_ten} · Đơn giá {dinhDangTien(lop.don_gia)}/{donViGia(lop)}{chuHeSo(lop.he_so)}
                 {lop.dia_diem_ten
                   ? ` · ${lop.dia_diem_ten} (DC ${dinhDangTien(lop.tien_dc_dia_diem ?? 0)}/ngày)`
                   : ' · Không có tiền DC'}
@@ -235,8 +236,8 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                     <td data-nhan="Buổi chiều" className="px-3 py-2 text-center tabular-nums">{lop.buoi.filter((b) => b.chieu).length}</td>
                     <td data-nhan="Tiền dạy" className="o-rong px-3 py-2 text-slate-600">
                       {lop.tinh_theo === 'tiet'
-                        ? `${lop.soBuoi} buổi = ${lop.soTiet} tiết × ${dinhDangTien(lop.don_gia)}`
-                        : `${lop.soBuoi} buổi × ${dinhDangTien(lop.don_gia)}`}{' '}
+                        ? `${lop.soBuoi} buổi = ${lop.soTiet} tiết × ${dinhDangTien(lop.don_gia)}${chuHeSo(lop.he_so)}`
+                        : `${lop.soBuoi} buổi × ${dinhDangTien(lop.don_gia)}${chuHeSo(lop.he_so)}`}{' '}
                       = {dinhDangTien(lop.tienDay)}
                     </td>
                     <td data-nhan="Tiền DC" className="px-3 py-2 text-right tabular-nums">{dinhDangTien(lop.tienDc)}</td>

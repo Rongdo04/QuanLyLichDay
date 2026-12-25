@@ -19,6 +19,7 @@ export interface BuoiDayDu extends Buoi {
   ten_sheet: string;
   hoc_phan: string;
   don_gia: number;
+  he_so: number;
   tinh_theo: string;
   tiet_moi_buoi: number;
   truong_id: number;
@@ -49,7 +50,7 @@ export function dsBuoi(loc: LocBuoi = {}): BuoiDayDu[] {
   if (loc.kyHocId) (dk.push('l.ky_hoc_id = @kyHocId'), (ts.kyHocId = loc.kyHocId));
   return layDb()
     .prepare(
-      `SELECT b.*, l.ten_sheet, l.hoc_phan, l.don_gia, l.tinh_theo, l.tiet_moi_buoi, l.truong_id, l.lich_tuan, l.lich_doi, l.lich_phan_cong, t.ma AS truong_ma, t.thue AS thue_truong,
+      `SELECT b.*, l.ten_sheet, l.hoc_phan, l.don_gia, l.he_so, l.tinh_theo, l.tiet_moi_buoi, l.truong_id, l.lich_tuan, l.lich_doi, l.lich_phan_cong, t.ma AS truong_ma, t.thue AS thue_truong,
               d.ten_ngan AS dia_diem_ten, d.tien_dc AS tien_dc_dia_diem
        FROM buoi b
        JOIN lop l ON l.id = b.lop_id

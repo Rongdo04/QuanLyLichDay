@@ -47,6 +47,7 @@ function xacNhanTuPhanTich(kq: KetQuaPhanTich, truongId: number, xuLy: 'bo_qua' 
       so_tiet: s.so_tiet,
       so_buoi_ke_hoach: s.so_buoi_ke_hoach,
       don_gia: s.don_gia!,
+      he_so: s.he_so,
       tinh_theo: s.tinh_theo,
       tiet_moi_buoi: s.tiet_moi_buoi,
       lich_phan_cong: s.lich_phan_cong,
@@ -69,8 +70,13 @@ describe('nhapExcel - hàm nhỏ', () => {
     expect(docDonGia('COUNTA(C5:D110)*450')).toBe(450);
     expect(docDonGia('=COUNTA(C5:D14)* 380 ')).toBe(380);
     expect(docDonGia('SUM(F5:F67,G5)')).toBeNull();
-    expect(docCongThucGia('COUNTA(C5:D14)*380')).toEqual({ don_gia: 380, tinh_theo: 'buoi', tiet_moi_buoi: null });
-    expect(docCongThucGia('=COUNTA(C5:D14)*5*80')).toEqual({ don_gia: 80, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
+    expect(docCongThucGia('COUNTA(C5:D14)*380')).toEqual({ don_gia: 380, he_so: 1, tinh_theo: 'buoi', tiet_moi_buoi: null });
+    expect(docCongThucGia('=COUNTA(C5:D14)*5*80')).toEqual({ don_gia: 80, he_so: 1, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
+    expect(docDonGia('COUNTA(C5:D14)*382.5')).toBe(382.5);
+    expect(docCongThucGia('COUNTA(C5:D14)*5*76.5')).toEqual({ don_gia: 76.5, he_so: 1, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
+    // có hệ số ở cuối
+    expect(docCongThucGia('COUNTA(C5:D14)*380*1.3')).toEqual({ don_gia: 380, he_so: 1.3, tinh_theo: 'buoi', tiet_moi_buoi: null });
+    expect(docCongThucGia('COUNTA(C5:D14)*5*80*1.3')).toEqual({ don_gia: 80, he_so: 1.3, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
   });
 
   it('gợi ý trường từ tên file', () => {
