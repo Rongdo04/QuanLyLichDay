@@ -98,7 +98,7 @@ function dsLopNguon(): LopNguon[] {
     .all() as LopNguon[];
 }
 
-const dong = (nghin: number) => nghin * 1000;
+const dong = (nghin: number) => Math.round(nghin * 1000);
 
 export function danhMuc() {
   const db = layDb();

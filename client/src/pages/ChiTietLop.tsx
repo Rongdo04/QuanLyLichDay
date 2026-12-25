@@ -454,8 +454,8 @@ function ChiTietLop({ id }: { id: number | null }) {
               goiY={
                 !form.don_gia
                   ? form.tinh_theo === 'tiet'
-                    ? 'VD: 80 = 80.000 đ / tiết'
-                    : 'VD: 400 = 400.000 đ'
+                    ? 'VD: 80 = 80.000 đ / tiết; được nhập số lẻ như 82.5'
+                    : 'VD: 400 = 400.000 đ; được nhập số lẻ như 382.5'
                   : form.tinh_theo === 'tiet'
                     ? `= ${dinhDangTien(Number(form.don_gia) || 0)} / tiết → ${dinhDangTien((Number(form.don_gia) || 0) * tietMoiBuoi)} / buổi`
                     : `= ${dinhDangTien(Number(form.don_gia) || 0)} / buổi`
@@ -465,6 +465,8 @@ function ChiTietLop({ id }: { id: number | null }) {
                 id="don-gia"
                 type="number"
                 min={0}
+                step="any"
+                inputMode="decimal"
                 required
                 className="o-nhap"
                 value={form.don_gia}

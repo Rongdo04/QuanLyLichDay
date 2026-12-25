@@ -133,6 +133,15 @@ describe('API lớp + buổi', () => {
     expect((await api().get(`/api/lop/${lop.id}`)).body.trang_thai).toBe('hoan_thanh');
   });
 
+  it('đơn giá được là số thập phân, làm tròn đến đồng; âm thì lỗi', async () => {
+    const { body: lop } = await api().post('/api/lop').send({ ...lopMau, don_gia: 382.5 }).expect(201);
+    expect(lop.don_gia).toBe(382.5);
+    await api().post('/api/buoi').send({ lop_id: lop.id, ngay: '2026-10-01', sang: 1, chieu: 1 }).expect(201);
+    expect((await api().get(`/api/lop/${lop.id}`)).body).toMatchObject({ soBuoi: 2, tienDay: 765 });
+    expect((await api().put(`/api/lop/${lop.id}`).send({ don_gia: 382.12345 }).expect(200)).body.don_gia).toBe(382.123);
+    await api().put(`/api/lop/${lop.id}`).send({ don_gia: -1 }).expect(400);
+  });
+
   it('tự hoàn thành: không có kế hoạch, tạm dừng, hoàn thành tay thì giữ nguyên; tăng kế hoạch không tự mở lại', async () => {
     const { body: lop } = await api()
       .post('/api/lop')

@@ -3,11 +3,10 @@ import { layCaiDat } from '../repositories/caiDat.js';
 import { LoiApp } from '../utils/loi.js';
 import { ngayTrongTenFile } from '../utils/chuoi.js';
 import { khoangNamHoc, thongKe, thongKeTheoThang } from './thongKe.js';
-import { FONT, FONT_DAM, VIEN } from './xuatExcel.js';
+import { dinhDangTien, FONT, FONT_DAM, VIEN } from './xuatExcel.js';
 
 // File tổng hợp (SPEC mục 8.4): sheet "Tổng hợp" và "Theo tháng". Đơn vị nghìn đồng.
 
-const SO_TIEN = '#,##0';
 const NEN_TIEU_DE: ExcelJS.Fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7EEF7' } };
 
 const dinhDangNgay = (ngay: string) => ngay.split('-').reverse().join('/');
@@ -33,6 +32,11 @@ function ghiChuDonVi(ws: ExcelJS.Worksheet, ky: string, tenGv: string) {
 }
 
 // Công thức SUM kèm kết quả; không có dòng dữ liệu thì ghi 0
+// Giá trị số của ô (số thường hoặc kết quả tính sẵn của công thức)
+function soTrongO(o: ExcelJS.Cell): number | undefined {
+  return typeof o.value === 'number' ? o.value : (o.value as { result?: number } | null)?.result;
+}
+
 function oTong(cot: string, tu: number, den: number, ketQua: number): ExcelJS.CellValue {
   return den >= tu ? { formula: `SUM(${cot}${tu}:${cot}${den})`, result: ketQua } : 0;
 }
@@ -62,6 +66,7 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
 
   const tk = thongKe({ tu, den });
   let r = 5;
+  const dongTheoTiet = new Set<number>(); // đơn giá theo tiết: thêm " /tiết" sau số
   for (const t of tk.truong) {
     for (const l of t.lop) {
       const row = ws.getRow(r++);
@@ -69,7 +74,7 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
         t.ten, l.ten_sheet, l.hoc_phan, l.so_buoi_ke_hoach, l.soBuoi, l.don_gia, l.tienDay, l.tienDc, l.tong,
         l.tienThue || null, l.tongCoThue,
       ];
-      if (l.tinh_theo === 'tiet') row.getCell(6).numFmt = '#,##0" /tiết"';
+      if (l.tinh_theo === 'tiet') dongTheoTiet.add(r - 1);
     }
   }
   const dongCuoi = r - 1;
@@ -86,7 +91,10 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
       const o = ws.getCell(rr, c);
       o.border = VIEN;
       o.font = rr === r ? FONT_DAM : FONT;
-      if (c >= 6) o.numFmt = SO_TIEN;
+      if (c >= 6) {
+        const f = dinhDangTien(soTrongO(o));
+        o.numFmt = c === 6 && dongTheoTiet.has(rr) ? `${f}" /tiết"` : f;
+      }
       o.alignment = { vertical: 'middle', horizontal: c >= 4 ? (c >= 6 ? 'right' : 'center') : 'left' };
     }
   }
@@ -129,7 +137,7 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
       o.border = VIEN;
       o.font = rr === rt || c === cotTong ? FONT_DAM : FONT;
       o.alignment = { vertical: 'middle', horizontal: c === 1 ? 'center' : 'right' };
-      if (c > 1) o.numFmt = SO_TIEN;
+      if (c > 1) o.numFmt = dinhDangTien(soTrongO(o));
     }
   }
 

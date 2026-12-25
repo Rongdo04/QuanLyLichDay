@@ -116,6 +116,9 @@ const boRong = (v: unknown) => (v === '' ? undefined : v);
 export const zQueryId = z.preprocess(boRong, zId.optional());
 export const zQueryNgay = z.preprocess(boRong, zNgay.optional());
 
+// Đơn giá (nghìn đồng) được có phần thập phân, VD 382.5 = 382.500 đ; làm tròn đến đồng
+export const zDonGia = z.number().min(0).transform((v) => Math.round(v * 1000) / 1000);
+
 export const zTrangThai = z.enum(['dang_day', 'hoan_thanh', 'tam_dung']);
 
 // Tên sheet Excel: ≤ 31 ký tự, không chứa : \ / ? * [ ]

@@ -105,7 +105,7 @@ CREATE TABLE lop (                   -- một lớp + một học phần = một
   hoc_phan        TEXT NOT NULL,       -- 'Vẽ kỹ thuật và Autocad'
   so_tiet         INTEGER,             -- 45 (tổng số tiết của học phần)
   so_buoi_ke_hoach INTEGER,            -- 15 (đơn vị: buổi = 1 ô sáng hoặc chiều)
-  don_gia         INTEGER NOT NULL,    -- nghìn đồng / buổi: 350, 400, 450 (hoặc / tiết nếu tinh_theo = 'tiet')
+  don_gia         INTEGER NOT NULL,    -- nghìn đồng / buổi: 350, 400, 382.5 (được có phần lẻ, làm tròn đến đồng; hoặc / tiết nếu tinh_theo = 'tiet')
   tinh_theo       TEXT NOT NULL DEFAULT 'buoi', -- 'buoi' | 'tiet'
   tiet_moi_buoi   INTEGER NOT NULL DEFAULT 5,   -- số tiết một buổi, lấy theo Cài đặt khi tạo lớp
   lich_phan_cong  TEXT,                -- 'Chiều T4 và ngày T7. Bắt đầu từ chiều thứ 4 28/10/2026'
@@ -257,7 +257,7 @@ Tên sheet lấy từ `lop.ten_sheet`, theo thứ tự `thu_tu`. Bố cục chu�
 | C5↓, D5↓ | `x` nếu đã dạy, trống nếu không | căn giữa |
 | E5↓ | `dia_diem.ten_ngan` nếu ngày đó đã dạy và lớp có địa điểm, nối thêm `buoi.ghi_chu` nếu có (`Thạch Thất - dạy bù`) | căn trái |
 | F5↓ | **giá trị số** tiền DC đã tính cho ngày đó (ví dụ `66`); để trống nếu bằng 0. Không dùng công thức `SWITCH` như file cũ, vì hàm này cần Excel 2019 trở lên và hay lỗi trên bản cũ hoặc LibreOffice. | căn giữa |
-| G5 | công thức `=COUNTA(C5:D{last})*{don_gia}` (theo tiết: `*{tiet_moi_buoi}*{don_gia}`) kèm `result` đã tính sẵn | `#,##0`, căn giữa |
+| G5 | công thức `=COUNTA(C5:D{last})*{don_gia}` (theo tiết: `*{tiet_moi_buoi}*{don_gia}`) kèm `result` đã tính sẵn | `#,##0` (số lẻ: `#,##0.0##`), căn giữa |
 | H5 | công thức `=SUM(F5:F{last},G5)` kèm `result` | `#,##0`, căn trái |
 | K4…K9 | khối thông tin, mỗi dòng 1 ô (xem dưới) | Times New Roman 13, căn trái, không viền |
 
@@ -292,7 +292,7 @@ Mục đích: đưa dữ liệu từ các file hiện có vào hệ thống **m�
 Thuật toán cho mỗi sheet:
 1. Tìm ô có giá trị `NGÀY` ở cột A (có thể ở dòng 1 hoặc dòng 2, vì file cũ có 2 kiểu). Dòng dữ liệu đầu tiên = dòng đó + 3.
 2. Đọc từ dòng đầu tiên trở xuống cho đến khi cột A không còn là ngày. Mỗi dòng gồm: ngày (A), sáng (C có chữ khác rỗng), chiều (D), ghi chú (E).
-3. Đọc đơn giá từ công thức ô G đầu tiên bằng regex `\*(\d+)\s*$` trên chuỗi công thức `=COUNTA(...)*400`. Dạng `=COUNTA(...)*5*80` là tính theo tiết (5 tiết / buổi, 80 / tiết).
+3. Đọc đơn giá từ công thức ô G đầu tiên bằng regex `\*(\d+(?:\.\d+)?)\s*$` (nhận cả đơn giá lẻ như `*382.5`) trên chuỗi công thức `=COUNTA(...)*400`. Dạng `=COUNTA(...)*5*80` là tính theo tiết (5 tiết / buổi, 80 / tiết).
 4. Quét các cột I…M tìm các dòng có tiền tố `Địa điểm:`, `Lớp:`, `Học phần:`, `Lịch phân công:` và tách ra:
    - `Lớp: CT.10T1 (Lớp văn hóa: 11A6)` → `ma_lop = CT.10T1`, `lop_van_hoa = 11A6`
    - `Học phần: Tin học (9 buổi)` → `hoc_phan = Tin học`, `so_buoi_ke_hoach = 9`

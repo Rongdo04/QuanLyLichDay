@@ -240,7 +240,7 @@ function loiDong(d: DongSua): string | null {
   if (ten.length > 31) return 'Tên sheet quá 31 ký tự';
   if (/[:\\/?*[\]]/.test(ten)) return 'Tên sheet có ký tự không hợp lệ';
   if (!d.hoc_phan.trim()) return 'Thiếu học phần';
-  if (d.don_gia === '' || Number(d.don_gia) < 0 || !Number.isInteger(Number(d.don_gia))) return 'Thiếu đơn giá';
+  if (d.don_gia === '' || !(Number(d.don_gia) >= 0)) return 'Thiếu đơn giá';
   return null;
 }
 
@@ -503,6 +503,8 @@ function NhapExcel() {
                           <input
                             type="number"
                             min={0}
+                            step="any"
+                            inputMode="decimal"
                             className={`o-nhap py-1 ${loi === 'Thiếu đơn giá' ? 'border-red-400' : ''}`}
                             aria-label="Đơn giá (nghìn đồng)"
                             value={d.don_gia}

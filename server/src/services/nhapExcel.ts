@@ -110,9 +110,9 @@ export function docCongThucGia(
 ): { don_gia: number; tinh_theo: 'buoi' | 'tiet'; tiet_moi_buoi: number | null } | null {
   if (!congThuc) return null;
   const t = congThuc.trim();
-  const tiet = /\*\s*(\d+)\s*\*\s*(\d+)\s*$/.exec(t);
+  const tiet = /\*\s*(\d+)\s*\*\s*(\d+(?:\.\d+)?)\s*$/.exec(t);
   if (tiet) return { don_gia: Number(tiet[2]), tinh_theo: 'tiet', tiet_moi_buoi: Number(tiet[1]) };
-  const m = /\*\s*(\d+)\s*$/.exec(t);
+  const m = /\*\s*(\d+(?:\.\d+)?)\s*$/.exec(t);
   return m ? { don_gia: Number(m[1]), tinh_theo: 'buoi', tiet_moi_buoi: null } : null;
 }
 
@@ -206,8 +206,8 @@ export function phanTichSheet(ws: ExcelJS.Worksheet): SheetNhap | { loi: string 
     }
     // Không có công thức: thử chia kết quả cho số buổi
     const g = giaTriO(o.value);
-    if (typeof g === 'number' && g > 0 && soBuoi > 0 && Number.isInteger(g / soBuoi)) {
-      donGia = g / soBuoi;
+    if (typeof g === 'number' && g > 0 && soBuoi > 0 && Number.isInteger((g * 10) / soBuoi)) {
+      donGia = g / soBuoi; // chia hết, hoặc lẻ 0,5 (VD 382.5)
       break;
     }
   }

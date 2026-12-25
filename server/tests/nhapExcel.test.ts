@@ -71,6 +71,8 @@ describe('nhapExcel - hàm nhỏ', () => {
     expect(docDonGia('SUM(F5:F67,G5)')).toBeNull();
     expect(docCongThucGia('COUNTA(C5:D14)*380')).toEqual({ don_gia: 380, tinh_theo: 'buoi', tiet_moi_buoi: null });
     expect(docCongThucGia('=COUNTA(C5:D14)*5*80')).toEqual({ don_gia: 80, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
+    expect(docDonGia('COUNTA(C5:D14)*382.5')).toBe(382.5);
+    expect(docCongThucGia('COUNTA(C5:D14)*5*76.5')).toEqual({ don_gia: 76.5, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
   });
 
   it('gợi ý trường từ tên file', () => {
