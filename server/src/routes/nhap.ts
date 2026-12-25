@@ -3,7 +3,7 @@ import { layDb } from '../db/connection.js';
 import { phanTichFile, xacNhanNhap } from '../services/nhapExcel.js';
 import { bocAsync, LoiApp } from '../utils/loi.js';
 import { layTenFile, upload } from '../utils/taiLen.js';
-import { z, zChuoiTuyChon, zId, zNgay, zTenSheet, zTrangThai } from '../utils/zod.js';
+import { z, zChuoiTuyChon, zDonGia, zHeSo, zId, zNgay, zTenSheet, zTrangThai } from '../utils/zod.js';
 
 const zDongNhap = z.object({
   ngay: zNgay,
@@ -19,7 +19,8 @@ const zSheetXacNhan = z.object({
   lop_van_hoa: zChuoiTuyChon,
   so_tiet: z.number().int().min(1).max(2000).nullish().transform((v) => v ?? null),
   so_buoi_ke_hoach: z.number().int().min(1).nullish().transform((v) => v ?? null),
-  don_gia: z.number().int().min(0),
+  don_gia: zDonGia,
+  he_so: zHeSo.default(1),
   tinh_theo: z.enum(['buoi', 'tiet']).default('buoi'),
   tiet_moi_buoi: z.number().int().min(1).max(20).nullish().transform((v) => v ?? null),
   lich_phan_cong: zChuoiTuyChon,

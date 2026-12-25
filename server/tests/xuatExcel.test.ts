@@ -219,6 +219,23 @@ describe('xuatExcel', () => {
     expect(kq.sheets[0]).toMatchObject({ don_gia: 80, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
   });
 
+  it('hệ số: công thức nhân thêm hệ số, nhập lại giữ hệ số; tổng hợp ghi ×hệ số sau đơn giá', async () => {
+    const lop = taoLopAutoCad();
+    suaLop(lop.id, { tinh_theo: 'tiet', tiet_moi_buoi: 5, don_gia: 80, he_so: 1.3 });
+    const { buffer } = await xuatFileTruong(4);
+    const g5 = (await docLai(buffer)).getWorksheet('AutoCad_TT')!.getCell('G5').value as ExcelJS.CellFormulaValue;
+    expect(g5.formula).toBe('COUNTA(C5:D15)*5*80*1.3');
+    expect(g5.result).toBe(15 * 5 * 104);
+
+    const kq = await phanTichFile(buffer, 'x.xlsx');
+    expect(kq.sheets[0]).toMatchObject({ don_gia: 80, he_so: 1.3, tinh_theo: 'tiet', tiet_moi_buoi: 5 });
+
+    const th = (await docLai((await xuatTongHop()).buffer)).getWorksheet('Tổng hợp')!;
+    expect(th.getCell('F5').value).toBe(80);
+    expect(th.getCell('F5').numFmt).toBe('#,##0" /tiết ×1.3"');
+    expect(th.getCell('G5').value).toBe(7800);
+  });
+
   it('tên file khi có khoảng ngày', () => {
     expect(tenFileTruong('GTCT', '2026-2027', '2026-10-01', '2026-10-31')).toBe(
       'THỐNG KÊ GIẢNG DẠY TRƯỜNG GTCT_2026-2027_01.10.2026-31.10.2026.xlsx',

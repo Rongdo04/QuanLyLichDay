@@ -2,12 +2,16 @@ import dayjs from 'dayjs';
 import type { DuKien, TrangThai } from '../api/types';
 
 // Tiền lưu đơn vị nghìn đồng → hiển thị đồng đầy đủ: 6000 → "6.000.000 đ"
-export const dinhDangTien = (nghin: number) => `${(nghin * 1000).toLocaleString('vi-VN')} đ`;
+// Làm tròn đến đồng: đơn giá được có phần lẻ (VD 382.5 nghìn = 382.500 đ)
+export const dinhDangTien = (nghin: number) => `${Math.round(nghin * 1000).toLocaleString('vi-VN')} đ`;
 
 // Đơn vị của đơn giá: "buổi" hoặc "tiết"
 export const donViGia = (l: { tinh_theo?: string | null }) => (l.tinh_theo === 'tiet' ? 'tiết' : 'buổi');
 
 export const dinhDangSo = (n: number) => n.toLocaleString('vi-VN');
+
+// Hệ số nhân đơn giá: 1.3 → "× 1,3"; hệ số 1 thì không hiện gì
+export const chuHeSo = (heSo: number | null | undefined) => (heSo && heSo !== 1 ? ` × ${heSo.toLocaleString('vi-VN')}` : '');
 
 // 'YYYY-MM-DD' → 'dd/mm/yyyy'
 export const dinhDangNgay = (ngay?: string | null) => (ngay ? ngay.split('-').reverse().join('/') : '');

@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import type { LopThongKe, TrangThai } from '../api/types';
 import { BaoLoiTai, DangTai, NhanTrangThai, ThanhTienDo, TieuDeTrang, TrongRong } from '../components/ChungUI';
-import { dinhDangNgay, dinhDangTien, NHAN_TRANG_THAI } from '../lib/format';
+import { chuHeSo, dinhDangNgay, dinhDangTien, NHAN_TRANG_THAI } from '../lib/format';
 import { useDsKyHoc, useDsLop, useDsTruong } from '../lib/hooks';
 import { thongBao } from '../lib/thongBao';
 
@@ -168,6 +168,7 @@ export function TrangDanhSachLop() {
                     <div className="text-xs text-slate-500">
                       {l.hoc_phan}
                       {l.ma_lop && ` · ${l.ma_lop}`}
+                      {l.si_so && ` · ${l.si_so} SV`}
                       {l.dia_diem_ten && ` · ${l.dia_diem_ten}`}
                       {!ky && l.ky_hoc_ten && ` · ${l.ky_hoc_ten}`}
                     </div>
@@ -175,7 +176,12 @@ export function TrangDanhSachLop() {
                   <td data-nhan="Trường" title={l.truong_ten}>{l.truong_ma}</td>
                   <td data-nhan="Đơn giá" className="text-right tabular-nums">
                     {dinhDangTien(l.don_gia)}
-                    {l.tinh_theo === 'tiet' && <div className="text-xs text-slate-500">/ tiết</div>}
+                    {(l.tinh_theo === 'tiet' || l.he_so !== 1) && (
+                      <div className="text-xs text-slate-500">
+                        {l.tinh_theo === 'tiet' && '/ tiết'}
+                        {chuHeSo(l.he_so)}
+                      </div>
+                    )}
                   </td>
                   <td data-nhan="Tiến độ">
                     <ThanhTienDo da={l.soBuoi} keHoach={l.so_buoi_ke_hoach} />

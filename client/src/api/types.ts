@@ -72,6 +72,8 @@ export interface Lop {
   so_tiet: number | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number;
+  he_so: number; // nhân vào đơn giá, mặc định 1
+  si_so: number | null; // số sinh viên
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number;
   lich_phan_cong: string | null;
@@ -112,6 +114,7 @@ export interface BuoiDayDu extends Buoi {
   ten_sheet: string;
   hoc_phan: string;
   don_gia: number;
+  he_so: number;
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number;
   truong_id: number;
@@ -136,6 +139,8 @@ export interface DuLieuLop {
   so_tiet?: number | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number;
+  he_so?: number;
+  si_so?: number | null;
   tinh_theo?: TinhTheo;
   tiet_moi_buoi?: number;
   lich_phan_cong: string | null;
@@ -199,6 +204,8 @@ export interface LopTrongThongKe extends SoLieuLop {
   hoc_phan: string;
   ma_lop: string | null;
   don_gia: number;
+  he_so: number;
+  si_so: number | null;
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number;
   so_buoi_ke_hoach: number | null;
@@ -250,6 +257,7 @@ export interface SheetNhap {
   so_tiet: number | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number | null;
+  he_so: number;
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number | null;
   lich_phan_cong: string | null;
@@ -281,6 +289,7 @@ export interface SheetXacNhan {
   lop_van_hoa: string | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number;
+  he_so?: number;
   tinh_theo?: TinhTheo;
   tiet_moi_buoi?: number | null;
   lich_phan_cong: string | null;

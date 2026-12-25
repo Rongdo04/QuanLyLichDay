@@ -240,7 +240,7 @@ function loiDong(d: DongSua): string | null {
   if (ten.length > 31) return 'Tên sheet quá 31 ký tự';
   if (/[:\\/?*[\]]/.test(ten)) return 'Tên sheet có ký tự không hợp lệ';
   if (!d.hoc_phan.trim()) return 'Thiếu học phần';
-  if (d.don_gia === '' || Number(d.don_gia) < 0 || !Number.isInteger(Number(d.don_gia))) return 'Thiếu đơn giá';
+  if (d.don_gia === '' || !(Number(d.don_gia) >= 0)) return 'Thiếu đơn giá';
   return null;
 }
 
@@ -279,6 +279,7 @@ function NhapExcel() {
           so_tiet: d.goc.so_tiet,
           so_buoi_ke_hoach: d.goc.so_buoi_ke_hoach,
           don_gia: Number(d.don_gia),
+          he_so: d.goc.he_so,
           tinh_theo: d.goc.tinh_theo,
           tiet_moi_buoi: d.goc.tiet_moi_buoi,
           lich_phan_cong: d.goc.lich_phan_cong,
@@ -487,6 +488,7 @@ function NhapExcel() {
                               d.goc.so_tiet && `${d.goc.so_tiet} tiết`,
                               d.goc.so_buoi_ke_hoach && `${d.goc.so_buoi_ke_hoach} buổi KH`,
                               d.goc.tinh_theo === 'tiet' && `tính theo tiết (${d.goc.tiet_moi_buoi} tiết/buổi)`,
+                              d.goc.he_so !== 1 && `hệ số ${d.goc.he_so.toLocaleString('vi-VN')}`,
                             ]
                               .filter(Boolean)
                               .join(' · ')}
@@ -503,6 +505,8 @@ function NhapExcel() {
                           <input
                             type="number"
                             min={0}
+                            step="any"
+                            inputMode="decimal"
                             className={`o-nhap py-1 ${loi === 'Thiếu đơn giá' ? 'border-red-400' : ''}`}
                             aria-label="Đơn giá (nghìn đồng)"
                             value={d.don_gia}

@@ -28,6 +28,7 @@ export interface SheetNhap {
   so_tiet: number | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number | null;
+  he_so: number;                  // hệ số trong công thức (VD *380*1.3), mặc định 1
   tinh_theo: 'buoi' | 'tiet';
   tiet_moi_buoi: number | null;   // chỉ có khi công thức theo tiết
   lich_phan_cong: string | null;
@@ -104,16 +105,26 @@ export function docNgay(v: ExcelJS.CellValue): string | null {
   return `${y}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
 }
 
-// Đơn giá từ công thức "=COUNTA(C5:D14)*380" (theo buổi) hoặc "=COUNTA(C5:D14)*5*80" (5 tiết / buổi × 80 / tiết)
+// Đơn giá từ công thức ô tiền dạy:
+//   "=COUNTA(C5:D14)*380"        theo buổi
+//   "=COUNTA(C5:D14)*5*80"       theo tiết: 5 tiết / buổi × 80 / tiết
+//   "=COUNTA(C5:D14)*380*1.3"    theo buổi, hệ số 1.3
+//   "=COUNTA(C5:D14)*5*80*1.3"   theo tiết, hệ số 1.3
+// Hai thừa số: số đầu là số nguyên 1–20 thì là số tiết / buổi, còn lại là đơn giá × hệ số
 export function docCongThucGia(
   congThuc: string | undefined | null,
-): { don_gia: number; tinh_theo: 'buoi' | 'tiet'; tiet_moi_buoi: number | null } | null {
+): { don_gia: number; he_so: number; tinh_theo: 'buoi' | 'tiet'; tiet_moi_buoi: number | null } | null {
   if (!congThuc) return null;
-  const t = congThuc.trim();
-  const tiet = /\*\s*(\d+)\s*\*\s*(\d+)\s*$/.exec(t);
-  if (tiet) return { don_gia: Number(tiet[2]), tinh_theo: 'tiet', tiet_moi_buoi: Number(tiet[1]) };
-  const m = /\*\s*(\d+)\s*$/.exec(t);
-  return m ? { don_gia: Number(m[1]), tinh_theo: 'buoi', tiet_moi_buoi: null } : null;
+  const duoi = /(?:\*\s*\d+(?:\.\d+)?\s*)+$/.exec(congThuc.trim());
+  if (!duoi) return null;
+  const so = [...duoi[0].matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])).slice(-3);
+  const laSoTiet = (n: number) => Number.isInteger(n) && n >= 1 && n <= 20;
+  if (so.length === 3) return { don_gia: so[1], he_so: so[2], tinh_theo: 'tiet', tiet_moi_buoi: so[0] };
+  if (so.length === 2)
+    return laSoTiet(so[0])
+      ? { don_gia: so[1], he_so: 1, tinh_theo: 'tiet', tiet_moi_buoi: so[0] }
+      : { don_gia: so[0], he_so: so[1], tinh_theo: 'buoi', tiet_moi_buoi: null };
+  return { don_gia: so[0], he_so: 1, tinh_theo: 'buoi', tiet_moi_buoi: null };
 }
 
 export function docDonGia(congThuc: string | undefined | null): number | null {
@@ -195,19 +206,20 @@ export function phanTichSheet(ws: ExcelJS.Worksheet): SheetNhap | { loi: string 
 
   // 3. Đơn giá: công thức ở cột G (thường là G5)
   let donGia: number | null = null;
+  let heSo = 1;
   let tinhTheo: 'buoi' | 'tiet' = 'buoi';
   let tietMoiBuoi: number | null = null;
   for (let r = dongDau; r <= Math.max(dongCuoi, dongDau); r++) {
     const o = ws.getCell(r, 7);
     const gia = docCongThucGia(o.formula);
     if (gia?.don_gia) {
-      ({ don_gia: donGia, tinh_theo: tinhTheo, tiet_moi_buoi: tietMoiBuoi } = gia);
+      ({ don_gia: donGia, he_so: heSo, tinh_theo: tinhTheo, tiet_moi_buoi: tietMoiBuoi } = gia);
       break;
     }
     // Không có công thức: thử chia kết quả cho số buổi
     const g = giaTriO(o.value);
-    if (typeof g === 'number' && g > 0 && soBuoi > 0 && Number.isInteger(g / soBuoi)) {
-      donGia = g / soBuoi;
+    if (typeof g === 'number' && g > 0 && soBuoi > 0 && Number.isInteger((g * 10) / soBuoi)) {
+      donGia = g / soBuoi; // chia hết, hoặc lẻ 0,5 (VD 382.5)
       break;
     }
   }
@@ -278,6 +290,7 @@ export function phanTichSheet(ws: ExcelJS.Worksheet): SheetNhap | { loi: string 
     so_tiet: soTiet,
     so_buoi_ke_hoach: soBuoiKeHoach,
     don_gia: donGia,
+    he_so: heSo,
     tinh_theo: tinhTheo,
     tiet_moi_buoi: tietMoiBuoi,
     lich_phan_cong: lichPhanCong,
@@ -329,6 +342,7 @@ export interface SheetXacNhan {
   so_tiet: number | null;
   so_buoi_ke_hoach: number | null;
   don_gia: number;
+  he_so?: number;
   tinh_theo?: 'buoi' | 'tiet';
   tiet_moi_buoi?: number | null;
   lich_phan_cong: string | null;
@@ -389,6 +403,7 @@ export function xacNhanNhap(d: DuLieuXacNhan) {
         so_tiet: s.so_tiet,
         so_buoi_ke_hoach: s.so_buoi_ke_hoach,
         don_gia: s.don_gia,
+        he_so: s.he_so ?? 1,
         tinh_theo: s.tinh_theo ?? 'buoi',
         ...(s.tiet_moi_buoi ? { tiet_moi_buoi: s.tiet_moi_buoi } : {}),
         lich_phan_cong: s.lich_phan_cong,

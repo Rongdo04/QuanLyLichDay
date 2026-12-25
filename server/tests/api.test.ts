@@ -133,6 +133,35 @@ describe('API lớp + buổi', () => {
     expect((await api().get(`/api/lop/${lop.id}`)).body.trang_thai).toBe('hoan_thanh');
   });
 
+  it('đơn giá được là số thập phân, làm tròn đến đồng; âm thì lỗi', async () => {
+    const { body: lop } = await api().post('/api/lop').send({ ...lopMau, don_gia: 382.5 }).expect(201);
+    expect(lop.don_gia).toBe(382.5);
+    await api().post('/api/buoi').send({ lop_id: lop.id, ngay: '2026-10-01', sang: 1, chieu: 1 }).expect(201);
+    expect((await api().get(`/api/lop/${lop.id}`)).body).toMatchObject({ soBuoi: 2, tienDay: 765 });
+    expect((await api().put(`/api/lop/${lop.id}`).send({ don_gia: 382.12345 }).expect(200)).body.don_gia).toBe(382.123);
+    await api().put(`/api/lop/${lop.id}`).send({ don_gia: -1 }).expect(400);
+  });
+
+  it('hệ số lớp: mặc định 1, nhân vào tiền dạy, nhân bản giữ hệ số; 0 thì lỗi', async () => {
+    const { body: lop } = await api().post('/api/lop').send({ ...lopMau, dia_diem_id: null, don_gia: 380 }).expect(201);
+    expect(lop.he_so).toBe(1);
+    await api().post('/api/buoi').send({ lop_id: lop.id, ngay: '2026-10-01', sang: 1, chieu: 1 }).expect(201);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ he_so: 1.3 }).expect(200)).body.he_so).toBe(1.3);
+    expect((await api().get(`/api/lop/${lop.id}`)).body).toMatchObject({ soBuoi: 2, tienDay: 988 });
+    expect((await api().post(`/api/lop/${lop.id}/nhan-ban`).send({}).expect(201)).body.he_so).toBe(1.3);
+    await api().put(`/api/lop/${lop.id}`).send({ he_so: 0 }).expect(400);
+  });
+
+  it('sĩ số lớp: không bắt buộc, sửa được, xóa được, nhân bản giữ', async () => {
+    const { body: lop } = await api().post('/api/lop').send(lopMau).expect(201);
+    expect(lop.si_so).toBeNull();
+    expect((await api().put(`/api/lop/${lop.id}`).send({ si_so: 65 }).expect(200)).body.si_so).toBe(65);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ ten_sheet: 'Doi_ten' }).expect(200)).body.si_so).toBe(65);
+    expect((await api().post(`/api/lop/${lop.id}/nhan-ban`).send({}).expect(201)).body.si_so).toBe(65);
+    await api().put(`/api/lop/${lop.id}`).send({ si_so: 0 }).expect(400);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ si_so: null }).expect(200)).body.si_so).toBeNull();
+  });
+
   it('tự hoàn thành: không có kế hoạch, tạm dừng, hoàn thành tay thì giữ nguyên; tăng kế hoạch không tự mở lại', async () => {
     const { body: lop } = await api()
       .post('/api/lop')
