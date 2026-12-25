@@ -106,6 +106,7 @@ CREATE TABLE lop (                   -- một lớp + một học phần = một
   so_tiet         INTEGER,             -- 45 (tổng số tiết của học phần)
   so_buoi_ke_hoach INTEGER,            -- 15 (đơn vị: buổi = 1 ô sáng hoặc chiều)
   don_gia         INTEGER NOT NULL,    -- nghìn đồng / buổi: 350, 400, 382.5 (được có phần lẻ, làm tròn đến đồng; hoặc / tiết nếu tinh_theo = 'tiet')
+  he_so           REAL NOT NULL DEFAULT 1,      -- nhân vào đơn giá (VD lớp đông > 60 SV ở EPU: 1.3); không nhân tiền DC
   tinh_theo       TEXT NOT NULL DEFAULT 'buoi', -- 'buoi' | 'tiet'
   tiet_moi_buoi   INTEGER NOT NULL DEFAULT 5,   -- số tiết một buổi, lấy theo Cài đặt khi tạo lớp
   lich_phan_cong  TEXT,                -- 'Chiều T4 và ngày T7. Bắt đầu từ chiều thứ 4 28/10/2026'
@@ -138,7 +139,7 @@ Các quy tắc dưới đây được suy ra trực tiếp từ công thức tro
 | Đại lượng | Công thức cũ trong Excel | Quy tắc trong phần mềm |
 |---|---|---|
 | **Số buổi** | `COUNTA(C5:D…)` | Tổng số ô Sáng và Chiều có đánh dấu. Một ngày dạy cả sáng lẫn chiều tính **2 buổi**. |
-| **Tiền dạy** | `COUNTA(...)*400` (theo tiết: `COUNTA(...)*5*80`) | `số buổi × lop.don_gia`; theo tiết: `số buổi × tiet_moi_buoi × lop.don_gia` |
+| **Tiền dạy** | `COUNTA(...)*400` (theo tiết: `COUNTA(...)*5*80`; có hệ số: thêm `*1.3` ở cuối) | `số buổi × lop.don_gia × lop.he_so`; theo tiết: `số buổi × tiet_moi_buoi × lop.don_gia × lop.he_so` (giá một buổi làm tròn đến đồng) |
 | **Tiền DC** (di chuyển) | `SWITCH(E5,"Thạch Thất",66,"Chương Mỹ",75,0)` cho **mỗi dòng ngày** | Với mỗi ngày có **ít nhất 1 buổi đã dạy** (`sang OR chieu`) và `co_tien_dc = 1`: cộng `dia_diem.tien_dc` của lớp. Tính **theo ngày, không theo buổi**. Ngày dạy cả sáng và chiều chỉ tính 1 lần. |
 | **Tổng** | `SUM(F5:F…, G5)` | `Tiền dạy + Σ Tiền DC` |
 | **Thuế** (`truong.thue`, mặc định 10% cho mọi trường; 0 = không thuế) | dòng 7–8: `=ROUND(G5*10/100,0)` và `=H5+H7` | Số ở trên là **tiền nhận về**. Thuế = `round(Tiền dạy × thue / 100)`, **không** tính trên tiền DC. Kể cả thuế = `Tổng + Thuế`. |

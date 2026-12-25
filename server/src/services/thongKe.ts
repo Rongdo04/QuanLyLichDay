@@ -32,6 +32,7 @@ export function thongKe(loc: LocThongKe) {
           hoc_phan: l.hoc_phan,
           ma_lop: l.ma_lop,
           don_gia: l.don_gia,
+          he_so: l.he_so,
           tinh_theo: l.tinh_theo,
           tiet_moi_buoi: l.tiet_moi_buoi,
           so_buoi_ke_hoach: l.so_buoi_ke_hoach,

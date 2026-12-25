@@ -35,6 +35,14 @@ describe('tinhTien', () => {
     expect(kq.tong).toBe(5737.5 + 660);
   });
 
+  it('hệ số nhân vào tiền dạy, không nhân tiền DC: 80 × 1,3 = 104 / tiết', () => {
+    expect(giaMotBuoi({ don_gia: 80, he_so: 1.3, tinh_theo: 'tiet', tiet_moi_buoi: 5 })).toBe(520);
+    expect(giaMotBuoi({ don_gia: 380, he_so: 1.3 })).toBe(494);
+    const kq = tinhLop({ don_gia: 80, he_so: 1.3, tinh_theo: 'tiet', tiet_moi_buoi: 5 }, 66, autoCad);
+    expect(kq.tienDay).toBe(15 * 520);
+    expect(kq.tienDc).toBe(660);
+  });
+
   it('ngày chưa dạy không tính tiền DC', () => {
     const ds = [...autoCad, { ngay: '2026-10-28', sang: 0, chieu: 0, co_tien_dc: 1 }];
     const kq = tinhLop({ don_gia: 400 }, 66, ds);

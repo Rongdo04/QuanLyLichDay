@@ -60,6 +60,7 @@ interface LopNguon {
   ma_lop: string | null;
   hoc_phan: string;
   don_gia: number;
+  he_so: number;
   tinh_theo: string;
   tiet_moi_buoi: number;
   so_buoi_ke_hoach: number | null;
@@ -84,7 +85,7 @@ interface LopNguon {
 function dsLopNguon(): LopNguon[] {
   return layDb()
     .prepare(
-      `SELECT l.id, l.ten_sheet, l.ma_lop, l.hoc_phan, l.don_gia, l.tinh_theo, l.tiet_moi_buoi, l.so_buoi_ke_hoach,
+      `SELECT l.id, l.ten_sheet, l.ma_lop, l.hoc_phan, l.don_gia, l.he_so, l.tinh_theo, l.tiet_moi_buoi, l.so_buoi_ke_hoach,
               l.trang_thai, l.da_thanh_toan, l.lich_tuan, l.lich_doi, l.lich_phan_cong, l.ngay_bat_dau, l.ngay_ket_thuc,
               t.id AS truong_id, t.ma AS truong_ma, t.ten AS truong_ten, t.thue AS thue_truong,
               d.id AS dia_diem_id, d.ten_ngan AS dia_diem_ten, d.tien_dc AS tien_dc_dia_diem,
@@ -122,6 +123,7 @@ export function danhMuc() {
       trang_thai: TRANG_THAI[l.trang_thai] ?? l.trang_thai,
       so_buoi_ke_hoach: l.so_buoi_ke_hoach,
       gia_mot_buoi: dong(giaMotBuoi(l)),
+      ...(l.he_so !== 1 ? { he_so: l.he_so } : {}), // đơn giá đã nhân hệ số này (VD lớp đông)
       tinh_theo: l.tinh_theo === 'tiet' ? `tiết (${l.tiet_moi_buoi} tiết/buổi, ${dong(l.don_gia)} đ/tiết)` : 'buổi',
       lich: l.lich_phan_cong,
       ngay_bat_dau: l.ngay_bat_dau,

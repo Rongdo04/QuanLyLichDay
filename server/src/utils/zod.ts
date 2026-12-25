@@ -21,6 +21,7 @@ const NHAN: Record<string, string> = {
   tiet_moi_buoi: 'Số tiết một buổi',
   so_buoi_ke_hoach: 'Số buổi kế hoạch',
   don_gia: 'Đơn giá',
+  he_so: 'Hệ số',
   tinh_theo: 'Tính tiền theo',
   lich_phan_cong: 'Lịch phân công',
   ngay_bat_dau: 'Ngày bắt đầu',
@@ -118,6 +119,9 @@ export const zQueryNgay = z.preprocess(boRong, zNgay.optional());
 
 // Đơn giá (nghìn đồng) được có phần thập phân, VD 382.5 = 382.500 đ; làm tròn đến đồng
 export const zDonGia = z.number().min(0).transform((v) => Math.round(v * 1000) / 1000);
+
+// Hệ số nhân vào đơn giá (VD 1.3), lớn hơn 0, tối đa 3 chữ số lẻ
+export const zHeSo = z.number().gt(0, 'Hệ số phải lớn hơn 0').max(10).transform((v) => Math.round(v * 1000) / 1000);
 
 export const zTrangThai = z.enum(['dang_day', 'hoan_thanh', 'tam_dung']);
 

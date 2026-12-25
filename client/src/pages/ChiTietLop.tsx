@@ -23,6 +23,7 @@ interface FormLop {
   so_tiet: string;
   so_buoi_ke_hoach: string;
   don_gia: string;
+  he_so: string; // '' = 1
   tinh_theo: TinhTheo;
   tiet_moi_buoi: string; // '' = lấy theo Cài đặt
   lich_phan_cong: string;
@@ -43,6 +44,7 @@ const formRong = (truongId = ''): FormLop => ({
   so_tiet: '',
   so_buoi_ke_hoach: '',
   don_gia: '',
+  he_so: '',
   tinh_theo: 'buoi',
   tiet_moi_buoi: '',
   lich_phan_cong: '',
@@ -63,6 +65,7 @@ const tuLop = (l: Lop): FormLop => ({
   so_tiet: l.so_tiet ? String(l.so_tiet) : '',
   so_buoi_ke_hoach: l.so_buoi_ke_hoach ? String(l.so_buoi_ke_hoach) : '',
   don_gia: String(l.don_gia),
+  he_so: l.he_so && l.he_so !== 1 ? String(l.he_so) : '',
   tinh_theo: l.tinh_theo,
   tiet_moi_buoi: String(l.tiet_moi_buoi),
   lich_phan_cong: l.lich_phan_cong ?? '',
@@ -86,6 +89,7 @@ function sangDuLieu(f: FormLop): DuLieuLop {
     so_tiet: f.so_tiet ? Number(f.so_tiet) : null,
     so_buoi_ke_hoach: f.so_buoi_ke_hoach ? Number(f.so_buoi_ke_hoach) : null,
     don_gia: Number(f.don_gia),
+    he_so: Number(f.he_so) > 0 ? Number(f.he_so) : 1,
     tinh_theo: f.tinh_theo,
     ...(Number(f.tiet_moi_buoi) > 0 ? { tiet_moi_buoi: Number(f.tiet_moi_buoi) } : {}),
     lich_phan_cong: chuoiHoacNull(f.lich_phan_cong),
@@ -471,6 +475,29 @@ function ChiTietLop({ id }: { id: number | null }) {
                 className="o-nhap"
                 value={form.don_gia}
                 onChange={(e) => doi('don_gia', e.target.value)}
+              />
+            </O>
+            <O
+              nhan="Hệ số"
+              id="he-so"
+              goiY={
+                Number(form.he_so) > 0 && Number(form.he_so) !== 1
+                  ? form.tinh_theo === 'tiet'
+                    ? `= ${dinhDangTien((Number(form.don_gia) || 0) * Number(form.he_so))} / tiết → ${dinhDangTien((Number(form.don_gia) || 0) * Number(form.he_so) * tietMoiBuoi)} / buổi`
+                    : `= ${dinhDangTien((Number(form.don_gia) || 0) * Number(form.he_so))} / buổi`
+                  : 'Nhân vào đơn giá, để trống = 1. VD lớp đông > 60 SV: 1.3'
+              }
+            >
+              <input
+                id="he-so"
+                type="number"
+                min={0}
+                step="any"
+                inputMode="decimal"
+                className="o-nhap"
+                placeholder="1"
+                value={form.he_so}
+                onChange={(e) => doi('he_so', e.target.value)}
               />
             </O>
           </div>

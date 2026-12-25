@@ -142,6 +142,16 @@ describe('API lớp + buổi', () => {
     await api().put(`/api/lop/${lop.id}`).send({ don_gia: -1 }).expect(400);
   });
 
+  it('hệ số lớp: mặc định 1, nhân vào tiền dạy, nhân bản giữ hệ số; 0 thì lỗi', async () => {
+    const { body: lop } = await api().post('/api/lop').send({ ...lopMau, dia_diem_id: null, don_gia: 380 }).expect(201);
+    expect(lop.he_so).toBe(1);
+    await api().post('/api/buoi').send({ lop_id: lop.id, ngay: '2026-10-01', sang: 1, chieu: 1 }).expect(201);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ he_so: 1.3 }).expect(200)).body.he_so).toBe(1.3);
+    expect((await api().get(`/api/lop/${lop.id}`)).body).toMatchObject({ soBuoi: 2, tienDay: 988 });
+    expect((await api().post(`/api/lop/${lop.id}/nhan-ban`).send({}).expect(201)).body.he_so).toBe(1.3);
+    await api().put(`/api/lop/${lop.id}`).send({ he_so: 0 }).expect(400);
+  });
+
   it('tự hoàn thành: không có kế hoạch, tạm dừng, hoàn thành tay thì giữ nguyên; tăng kế hoạch không tự mở lại', async () => {
     const { body: lop } = await api()
       .post('/api/lop')

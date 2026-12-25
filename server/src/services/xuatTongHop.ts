@@ -66,7 +66,7 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
 
   const tk = thongKe({ tu, den });
   let r = 5;
-  const dongTheoTiet = new Set<number>(); // đơn giá theo tiết: thêm " /tiết" sau số
+  const ghiChuGia = new Map<number, string>(); // chữ sau đơn giá: " /tiết", " ×1.3" (hệ số)
   for (const t of tk.truong) {
     for (const l of t.lop) {
       const row = ws.getRow(r++);
@@ -74,7 +74,8 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
         t.ten, l.ten_sheet, l.hoc_phan, l.so_buoi_ke_hoach, l.soBuoi, l.don_gia, l.tienDay, l.tienDc, l.tong,
         l.tienThue || null, l.tongCoThue,
       ];
-      if (l.tinh_theo === 'tiet') dongTheoTiet.add(r - 1);
+      const chu = `${l.tinh_theo === 'tiet' ? ' /tiết' : ''}${l.he_so !== 1 ? ` ×${l.he_so}` : ''}`;
+      if (chu) ghiChuGia.set(r - 1, chu);
     }
   }
   const dongCuoi = r - 1;
@@ -93,7 +94,7 @@ export async function xuatTongHop(loc: { tu?: string; den?: string } = {}) {
       o.font = rr === r ? FONT_DAM : FONT;
       if (c >= 6) {
         const f = dinhDangTien(soTrongO(o));
-        o.numFmt = c === 6 && dongTheoTiet.has(rr) ? `${f}" /tiết"` : f;
+        o.numFmt = c === 6 && ghiChuGia.has(rr) ? `${f}"${ghiChuGia.get(rr)}"` : f;
       }
       o.alignment = { vertical: 'middle', horizontal: c >= 4 ? (c >= 6 ? 'right' : 'center') : 'left' };
     }

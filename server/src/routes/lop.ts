@@ -6,7 +6,7 @@ import { chiTietLop, dongBoTrangThai, dsLop, layLop, nhanBanLop, suaLop, taoLop,
 import { doiLichTheoMau, sinhLichChiTiet, soBuoiDuKien, tinhDoiLichTu, type DuKien, type KetQuaDoiLich } from '../services/sinhLich.js';
 import { khongTimThay, LoiApp } from '../utils/loi.js';
 import { cungLich, docLichDoi, ghiDoiLich, moTaThu, phanTichLichPhanCong, taoLichPhanCong } from '../utils/lichPhanCong.js';
-import { z, zChuoiTuyChon, zCo, zDonGia, zId, zIdThamSo, zNgay, zQueryId, zTenSheet, zTrangThai } from '../utils/zod.js';
+import { z, zChuoiTuyChon, zCo, zDonGia, zHeSo, zId, zIdThamSo, zNgay, zQueryId, zTenSheet, zTrangThai } from '../utils/zod.js';
 
 const zDuKien = z.enum(['S', 'C', 'SC']);
 const zThu = z.enum(['2', '3', '4', '5', '6', '7', '8']);
@@ -27,6 +27,7 @@ const schemaLop = z.object({
   so_tiet: z.number().int().min(1).max(2000).nullish().transform((v) => v ?? null),
   so_buoi_ke_hoach: z.number().int().min(1).nullish().transform((v) => v ?? null),
   don_gia: zDonGia,
+  he_so: zHeSo.optional(),
   tinh_theo: z.enum(['buoi', 'tiet']).optional(),
   tiet_moi_buoi: z.number().int().min(1).max(20).optional(),
   lich_phan_cong: zChuoiTuyChon,

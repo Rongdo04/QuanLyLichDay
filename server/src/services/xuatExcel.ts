@@ -131,7 +131,7 @@ export function themSheetLop(wb: ExcelJS.Workbook, lop: LopDayDu, buoi: Buoi[], 
     ws,
     `G${DONG_DAU}`,
     {
-      formula: `COUNTA(C${DONG_DAU}:D${last})*${lop.tinh_theo === 'tiet' ? `${lop.tiet_moi_buoi}*` : ''}${lop.don_gia}`,
+      formula: `COUNTA(C${DONG_DAU}:D${last})*${lop.tinh_theo === 'tiet' ? `${lop.tiet_moi_buoi}*` : ''}${lop.don_gia}${lop.he_so && lop.he_so !== 1 ? `*${lop.he_so}` : ''}`,
       result: kq.tienDay,
     },
     GIUA,
