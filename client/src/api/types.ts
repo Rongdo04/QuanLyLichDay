@@ -73,6 +73,7 @@ export interface Lop {
   so_buoi_ke_hoach: number | null;
   don_gia: number;
   he_so: number; // nhân vào đơn giá, mặc định 1
+  si_so: number | null; // số sinh viên
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number;
   lich_phan_cong: string | null;
@@ -139,6 +140,7 @@ export interface DuLieuLop {
   so_buoi_ke_hoach: number | null;
   don_gia: number;
   he_so?: number;
+  si_so?: number | null;
   tinh_theo?: TinhTheo;
   tiet_moi_buoi?: number;
   lich_phan_cong: string | null;
@@ -203,6 +205,7 @@ export interface LopTrongThongKe extends SoLieuLop {
   ma_lop: string | null;
   don_gia: number;
   he_so: number;
+  si_so: number | null;
   tinh_theo: TinhTheo;
   tiet_moi_buoi: number;
   so_buoi_ke_hoach: number | null;

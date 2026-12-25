@@ -26,6 +26,7 @@ const schemaLop = z.object({
   hoc_phan: z.string().trim().min(1).max(200),
   so_tiet: z.number().int().min(1).max(2000).nullish().transform((v) => v ?? null),
   so_buoi_ke_hoach: z.number().int().min(1).nullish().transform((v) => v ?? null),
+  si_so: z.number().int().min(1).max(1000).nullish().transform((v) => v ?? null),
   don_gia: zDonGia,
   he_so: zHeSo.optional(),
   tinh_theo: z.enum(['buoi', 'tiet']).optional(),

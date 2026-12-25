@@ -19,6 +19,7 @@ export interface Lop {
   hoc_phan: string;
   so_tiet: number | null;
   so_buoi_ke_hoach: number | null;
+  si_so: number | null; // số sinh viên
   don_gia: number;
   he_so: number; // nhân vào đơn giá, mặc định 1 (VD lớp đông: 1.3)
   tinh_theo: TinhTheo;
@@ -46,7 +47,8 @@ export interface LopDayDu extends Lop {
   ky_hoc_ten: string | null;
 }
 
-export type DuLieuLop = Omit<Lop, 'id' | 'tao_luc' | 'thu_tu' | 'lich_tuan' | 'lich_doi' | 'so_tiet' | 'tinh_theo' | 'tiet_moi_buoi' | 'da_thanh_toan' | 'ky_hoc_id' | 'he_so'> & {
+export type DuLieuLop = Omit<Lop, 'id' | 'tao_luc' | 'thu_tu' | 'lich_tuan' | 'lich_doi' | 'so_tiet' | 'tinh_theo' | 'tiet_moi_buoi' | 'da_thanh_toan' | 'ky_hoc_id' | 'he_so' | 'si_so'> & {
+  si_so?: number | null;
   tinh_theo?: TinhTheo;
   he_so?: number;
   ky_hoc_id?: number | null; // bỏ trống khi tạo: tự xếp theo ngày bắt đầu
@@ -221,6 +223,7 @@ export function nhanBanLop(id: number, ghiDe: Partial<DuLieuLop> = {}): LopDayDu
     hoc_phan: l.hoc_phan,
     so_tiet: l.so_tiet,
     so_buoi_ke_hoach: l.so_buoi_ke_hoach,
+    si_so: l.si_so,
     don_gia: l.don_gia,
     he_so: l.he_so,
     tinh_theo: l.tinh_theo,

@@ -172,6 +172,7 @@ function ChamTheoLop({ lopId, dsLop, onChonLop }: { lopId: number; dsLop: LopTho
                 {lop.hoc_phan}
                 {lop.ma_lop && ` · Lớp ${lop.ma_lop}`}
                 {lop.lop_van_hoa && ` (văn hóa ${lop.lop_van_hoa})`}
+                {lop.si_so && ` · ${lop.si_so} SV`}
               </div>
               <div className="mt-1 text-sm text-slate-500">
                 {lop.truong_ten} · Đơn giá {dinhDangTien(lop.don_gia)}/{donViGia(lop)}{chuHeSo(lop.he_so)}

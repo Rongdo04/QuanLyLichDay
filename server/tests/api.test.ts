@@ -152,6 +152,16 @@ describe('API lớp + buổi', () => {
     await api().put(`/api/lop/${lop.id}`).send({ he_so: 0 }).expect(400);
   });
 
+  it('sĩ số lớp: không bắt buộc, sửa được, xóa được, nhân bản giữ', async () => {
+    const { body: lop } = await api().post('/api/lop').send(lopMau).expect(201);
+    expect(lop.si_so).toBeNull();
+    expect((await api().put(`/api/lop/${lop.id}`).send({ si_so: 65 }).expect(200)).body.si_so).toBe(65);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ ten_sheet: 'Doi_ten' }).expect(200)).body.si_so).toBe(65);
+    expect((await api().post(`/api/lop/${lop.id}/nhan-ban`).send({}).expect(201)).body.si_so).toBe(65);
+    await api().put(`/api/lop/${lop.id}`).send({ si_so: 0 }).expect(400);
+    expect((await api().put(`/api/lop/${lop.id}`).send({ si_so: null }).expect(200)).body.si_so).toBeNull();
+  });
+
   it('tự hoàn thành: không có kế hoạch, tạm dừng, hoàn thành tay thì giữ nguyên; tăng kế hoạch không tự mở lại', async () => {
     const { body: lop } = await api()
       .post('/api/lop')

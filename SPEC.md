@@ -106,6 +106,7 @@ CREATE TABLE lop (                   -- một lớp + một học phần = một
   so_tiet         INTEGER,             -- 45 (tổng số tiết của học phần)
   so_buoi_ke_hoach INTEGER,            -- 15 (đơn vị: buổi = 1 ô sáng hoặc chiều)
   don_gia         INTEGER NOT NULL,    -- nghìn đồng / buổi: 350, 400, 382.5 (được có phần lẻ, làm tròn đến đồng; hoặc / tiết nếu tinh_theo = 'tiet')
+  si_so           INTEGER,             -- sĩ số (số sinh viên), không bắt buộc
   he_so           REAL NOT NULL DEFAULT 1,      -- nhân vào đơn giá (VD lớp đông > 60 SV ở EPU: 1.3); không nhân tiền DC
   tinh_theo       TEXT NOT NULL DEFAULT 'buoi', -- 'buoi' | 'tiet'
   tiet_moi_buoi   INTEGER NOT NULL DEFAULT 5,   -- số tiết một buổi, lấy theo Cài đặt khi tạo lớp

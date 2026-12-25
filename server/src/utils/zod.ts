@@ -22,6 +22,7 @@ const NHAN: Record<string, string> = {
   so_buoi_ke_hoach: 'Số buổi kế hoạch',
   don_gia: 'Đơn giá',
   he_so: 'Hệ số',
+  si_so: 'Sĩ số',
   tinh_theo: 'Tính tiền theo',
   lich_phan_cong: 'Lịch phân công',
   ngay_bat_dau: 'Ngày bắt đầu',

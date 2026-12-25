@@ -168,6 +168,7 @@ export function TrangDanhSachLop() {
                     <div className="text-xs text-slate-500">
                       {l.hoc_phan}
                       {l.ma_lop && ` · ${l.ma_lop}`}
+                      {l.si_so && ` · ${l.si_so} SV`}
                       {l.dia_diem_ten && ` · ${l.dia_diem_ten}`}
                       {!ky && l.ky_hoc_ten && ` · ${l.ky_hoc_ten}`}
                     </div>
